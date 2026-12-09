@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DarkBringer's Bingo</title>
+    <style>
+        :root {
+            --bg-back: #edf4ea;
+            --bg-card: #f9fcf6;
+            --main-color: #567b5e;
+            --btn-shadow: #385a41;
+            --td-bg: #eaf3e5;
+            --td-reach: #e3ecae;
+            --td-done: #b3c9ad;
+            --td-bingo: #7eac84;
+            --shadow-weapon: rgba(42, 69, 46, 0.25);
+        }
+
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            background-color: var(--bg-back);
+            color: #294532;
+            font-family: "Hiragino Kaku Gothic ProN", "Meiryo", sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 16px 12px 40px;
+            min-height: 100vh;
+        }
+
+        header { text-align: center; margin-bottom: 12px; }
+        .brand {
+            font-size: 0.78rem;
+            letter-spacing: 0.15em;
+            color: var(--main-color);
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+        h1 { font-size: 1.5rem; margin-top: 2px; }
+
+        /* 上部ステータス＆名前表示トグル */
+        .toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 12px;
+            font-size: 0.9rem;
+            font-weight: bold;
+        }
+        .badge-bingo { color: #346d45; }
+        .badge-reach { color: #687930; }
+        .toggle-label {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            cursor: pointer;
+            background: #dfeadd;
+            padding: 4px 12px;
+            border-radius: 999px;
+            font-weight: normal;
+            font-size: 0.82rem;
+        }
+
+        .settings {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            gap: 10px 14px;
+            margin-bottom: 14px;
+        }
+        .size-options {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 6px;
+            border: 0;
+        }
+        .size-options legend {
+            float: left;
+            margin: 5px 8px 0 0;
+            font-size: 0.85rem;
+            font-weight: bold;
+        }
+        .size-options label {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 4px 8px;
+            border-radius: 999px;
+            background: #dfeadd;
+            cursor: pointer;
+            font-size: 0.82rem;
+        }
+        input[type="checkbox"], input[type="radio"] {
+            accent-color: var(--main-color);
+        }
+
+        .bingo-container {
+            width: 100%;
+            max-width: 640px;
+            background: var(--bg-card);
+            border: 3px solid #fff;
+            border-radius: 18px;
+            box-shadow: 7px 9px 16px rgba(57, 87, 59, 0.14), 0 0 0 1px #b9d0b7;
+            padding: 2%;
+            margin-bottom: 20px;
+        }
+
+        .bingo-grid {
+            display: grid;
+            grid-template-columns: repeat(var(--board-size, 5), minmax(0, 1fr));
+            gap: clamp(2px, 0.55vw, 5px);
+        }
+
+        /* 参考サイト仕様：border-radius: 30% の角丸マス */
+        .bingo-td {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 1 / 1;
+            background-color: var(--td-bg);
+            background-repeat: no-repeat;
+            background-position: center;
+            background-size: 92% 92%;
+            border-radius: 30%;
+            cursor: pointer;
+            user-select: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background-color 0.2s, transform 0.1s;
+            overflow: hidden;
+        }
+
+        @media (any-hover: hover) {
+            .bingo-td:hover { filter: contrast(130%); }
+        }
+        .bingo-td:active { transform: scale(0.95); }
+
+        /* 参考サイト仕様：透過PNGの輪郭に落ちる影 */
+        .weapon-img {
+            width: 88%;
+            height: 88%;
+            object-fit: contain;
+            filter: drop-shadow(3px 3px 1px var(--shadow-weapon));
+            transition: filter 0.2s, opacity 0.2s;
+            pointer-events: none;
+        }
+
+        /* リーチ状態のマス（次に開ければビンゴになる空きマスを黄色く光らせる） */
+        .bingo-td.is-reach {
+            background-color: var(--td-reach);
+        }
+
+        /* 穴あけ済み状態 */
+        .bingo-td.is-done {
+            background-color: var(--td-done);
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath fill='%23567b5e' opacity='0.75' d='M52 12c6 0 9 9 15 11s15-4 19 1-3 13-1 19 11 10 9 17-12 6-16 11-2 16-9 18-11-7-18-7-13 9-19 5 1-14-3-19-14-6-13-13 11-8 15-14-1-15 5-19 11 5 16-10z'/%3E%3Ccircle fill='%23567b5e' cx='18' cy='20' r='5'/%3E%3Ccircle fill='%23567b5e' cx='85' cy='80' r='4'/%3E%3C/svg%3E");
+        }
+        .bingo-td.is-done .weapon-img {
+            filter: grayscale(100%) brightness(0.9);
+        }
+
+        /* ビンゴ達成ライン */
+        .bingo-td.is-bingo {
+            background-color: var(--td-bingo);
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath fill='%23eaf3c8' opacity='0.85' d='M52 12c6 0 9 9 15 11s15-4 19 1-3 13-1 19 11 10 9 17-12 6-16 11-2 16-9 18-11-7-18-7-13 9-19 5 1-14-3-19-14-6-13-13 11-8 15-14-1-15 5-19 11 5 16-10z'/%3E%3Ccircle fill='%23eaf3c8' cx='18' cy='20' r='5'/%3E%3Ccircle fill='%23eaf3c8' cx='85' cy='80' r='4'/%3E%3C/svg%3E");
+        }
+        .bingo-td.is-bingo .weapon-img {
+            filter: grayscale(100%);
+        }
+
+        /* 参考サイト仕様：8方向白フチの袋文字ラベル（穴あけ時は自動で隠れる） */
+        .weapon-name {
+            display: none;
+            position: absolute;
+            bottom: 4px;
+            left: 0;
+            width: 100%;
+            padding: 0 4px;
+            font-size: 0.72rem;
+            line-height: 1.05;
+            font-weight: bold;
+            color: #000;
+            text-align: center;
+            text-shadow:
+                    1px 1px 0 #fff, -1px -1px 0 #fff,
+                    -1px 1px 0 #fff, 1px -1px 0 #fff,
+                    0px 1px 0 #fff, 0 -1px 0 #fff,
+                    -1px 0 0 #fff, 1px 0 0 #fff;
+            pointer-events: none;
+            overflow-wrap: anywhere;
+        }
+        .bingo-grid[data-size="7"] .weapon-name { font-size: 0.62rem; }
+        .bingo-grid[data-size="9"] .weapon-name { font-size: 0.52rem; }
+        .bingo-grid[data-size="11"] .weapon-name { font-size: 0.45rem; }
+        @media screen and (max-width: 600px) {
+            .weapon-name { font-size: 0.55rem; }
+            .bingo-grid[data-size="7"] .weapon-name { font-size: 0.45rem; }
+            .bingo-grid[data-size="9"] .weapon-name { font-size: 0.38rem; }
+            .bingo-grid[data-size="11"] .weapon-name { font-size: 0.32rem; }
+        }
+        .show-names .bingo-td:not(.is-done):not(.is-bingo) .weapon-name {
+            display: block;
+        }
+
+        .free-text {
+            font-weight: 900;
+            font-size: clamp(0.8rem, 3vw, 1.1rem);
+            color: #294532;
+            letter-spacing: 0.05em;
+        }
+        .fallback-num {
+            font-weight: 900;
+            font-size: clamp(0.85rem, 3vw, 1.15rem);
+            color: #222;
+        }
+        .bingo-td.is-done .fallback-num,
+        .bingo-td.is-bingo .fallback-num {
+            color: #fff;
+        }
+
+        /* 参考サイト仕様：立体感のある押し込みボタン */
+        .controls { display: flex; gap: 12px; }
+        .c-button {
+            padding: 10px 20px;
+            background: var(--main-color);
+            color: #fff;
+            border: none;
+            border-radius: 1rem;
+            font-weight: bold;
+            font-size: 0.95rem;
+            box-shadow: 0 4px 0 var(--btn-shadow);
+            cursor: pointer;
+            transition: 0.15s;
+        }
+        .c-button:hover, .c-button:active {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 var(--btn-shadow);
+        }
+        .c-button.sub {
+            background: #839a82;
+            box-shadow: 0 4px 0 #526b54;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="brand">Produced by DarkBringer</div>
+    <h1>Random Weapon Bingo</h1>
+</header>
+
+<div class="toolbar">
+    <span class="badge-bingo">BINGO: <span id="bingo-num">0</span></span>
+    <span class="badge-reach">REACH: <span id="reach-num">0</span></span>
+    <label class="toggle-label">
+        <input type="checkbox" id="toggle-name" onchange="toggleNameDisplay()">
+        名前を表示
+    </label>
+</div>
+
+<div class="settings">
+    <fieldset class="size-options">
+        <legend>カードの枠数</legend>
+        <label><input type="radio" name="board-size" value="3">3×3</label>
+        <label><input type="radio" name="board-size" value="5" checked>5×5</label>
+        <label><input type="radio" name="board-size" value="7">7×7</label>
+        <label><input type="radio" name="board-size" value="9">9×9</label>
+        <label><input type="radio" name="board-size" value="11">11×11</label>
+    </fieldset>
+    <label class="toggle-label">
+        <input type="checkbox" id="random-center">
+        真ん中ランダム
+    </label>
+</div>
+
+<div class="bingo-container" id="bingo-box">
+    <div class="bingo-grid" id="bingo-grid"></div>
+</div>
+
+<div class="controls">
+    <button class="c-button" onclick="requestGenerateCard()">カードを生成する</button>
+    <button class="c-button sub" onclick="resetHoles()">穴をリセット</button>
+</div>
+
+<script>
+    // RandNum_000.png 〜 RandNum_154.png（計155個）を自動生成
+    // 個別の名前を付けたい場合は name の部分を書き換え可能
+    const TOTAL_IMAGES = 155;
+    const itemPool = Array.from({ length: TOTAL_IMAGES }, (_, i) => {
+        const num = String(i).padStart(3, "0");
+        return {
+            id: num,
+            name: `Item ${num}`,
+            src: `images/RandNum_${num}.png`
+        };
+    });
+
+    let boardSize = 5;
+    let lines = [];
+    let board = [];
+    let opened = [];
+
+    function makeLines(size) {
+        const result = [];
+        for (let row = 0; row < size; row++) {
+            result.push(Array.from({ length: size }, (_, col) => row * size + col));
+        }
+        for (let col = 0; col < size; col++) {
+            result.push(Array.from({ length: size }, (_, row) => row * size + col));
+        }
+        result.push(Array.from({ length: size }, (_, index) => index * size + index));
+        result.push(Array.from({ length: size }, (_, index) => index * size + (size - 1 - index)));
+        return result;
+    }
+
+    function shuffle(array) {
+        const arr = [...array];
+        for (let i = arr.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        return arr;
+    }
+
+    function toggleNameDisplay() {
+        const box = document.getElementById("bingo-box");
+        const checked = document.getElementById("toggle-name").checked;
+        box.classList.toggle("show-names", checked);
+    }
+
+    function requestGenerateCard() {
+        const hasChanges = board.some((item, index) => opened[index] !== Boolean(item.free));
+        if (hasChanges && !window.confirm("現在のビンゴカードの内容が削除されますがよろしいですか")) {
+            return;
+        }
+        generateCard();
+    }
+
+    function generateCard() {
+        boardSize = Number(document.querySelector('input[name="board-size"]:checked').value);
+        const centerIndex = Math.floor(boardSize * boardSize / 2);
+        const randomCenter = document.getElementById("random-center").checked;
+        const picked = shuffle(itemPool).slice(0, boardSize * boardSize - (randomCenter ? 0 : 1));
+        board = randomCenter
+            ? picked
+            : [...picked.slice(0, centerIndex), { free: true }, ...picked.slice(centerIndex)];
+        opened = Array(boardSize * boardSize).fill(false);
+        if (!randomCenter) opened[centerIndex] = true;
+        lines = makeLines(boardSize);
+        const gridEl = document.getElementById("bingo-grid");
+        gridEl.style.setProperty("--board-size", boardSize);
+        gridEl.dataset.size = boardSize;
+        render();
+    }
+
+    function resetHoles() {
+        opened = Array(board.length).fill(false);
+        const centerIndex = Math.floor(board.length / 2);
+        if (board[centerIndex].free) opened[centerIndex] = true;
+        render();
+    }
+
+    function toggleCell(index) {
+        if (board[index].free) return;
+        opened[index] = !opened[index];
+        render();
+    }
+
+    function render() {
+        const gridEl = document.getElementById("bingo-grid");
+        gridEl.innerHTML = "";
+
+        let bingoCount = 0;
+        let reachCount = 0;
+        const bingoCells = new Set();
+        const reachTargetCells = new Set(); // あと1つでビンゴになる空きマス
+
+        lines.forEach(line => {
+            const openIndices = line.filter(idx => opened[idx]);
+            if (openIndices.length === boardSize) {
+                bingoCount++;
+                line.forEach(idx => bingoCells.add(idx));
+            } else if (openIndices.length === boardSize - 1) {
+                reachCount++;
+                const remaining = line.find(idx => !opened[idx]);
+                reachTargetCells.add(remaining);
+            }
+        });
+
+        document.getElementById("bingo-num").textContent = bingoCount;
+        document.getElementById("reach-num").textContent = reachCount;
+
+        board.forEach((item, idx) => {
+            const cell = document.createElement("div");
+            cell.className = "bingo-td";
+
+            if (bingoCells.has(idx)) {
+                cell.classList.add("is-bingo");
+            } else if (opened[idx]) {
+                cell.classList.add("is-done");
+            } else if (reachTargetCells.has(idx)) {
+                cell.classList.add("is-reach");
+            }
+
+            if (item.free) {
+                const freeSpan = document.createElement("span");
+                freeSpan.className = "free-text";
+                freeSpan.textContent = "FREE";
+                cell.appendChild(freeSpan);
+            } else {
+                const img = document.createElement("img");
+                img.className = "weapon-img";
+                img.src = item.src;
+                img.alt = item.name;
+                img.onerror = () => {
+                    const fallback = document.createElement("span");
+                    fallback.className = "fallback-num";
+                    fallback.textContent = item.id;
+                    img.replaceWith(fallback);
+                };
+                cell.appendChild(img);
+
+                const label = document.createElement("span");
+                label.className = "weapon-name";
+                label.textContent = item.name;
+                cell.appendChild(label);
+            }
+
+            cell.onclick = () => toggleCell(idx);
+            gridEl.appendChild(cell);
+        });
+    }
+
+    generateCard();
+</script>
+</body>
+</html>
