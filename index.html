@@ -30,7 +30,13 @@
             min-height: 100vh;
         }
 
-        header { text-align: center; margin-bottom: 12px; }
+        header {
+            position: relative;
+            width: 100%;
+            padding-top: 42px;
+            text-align: center;
+            margin-bottom: 12px;
+        }
         .brand {
             font-size: 0.78rem;
             letter-spacing: 0.15em;
@@ -65,39 +71,394 @@
             font-size: 0.82rem;
         }
 
-        .settings {
+        .settings-button {
+            position: absolute;
+            top: 0;
+            right: 0;
+            padding: 8px 12px;
+            border: 0;
+            border-radius: 10px;
+            background: var(--main-color);
+            color: #fff;
+            font: inherit;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .settings-button:hover, .settings-button:focus-visible { background: #42694b; }
+        .settings-sidebar {
+            position: fixed;
+            top: 0;
+            right: 0;
+            bottom: 0;
+            left: auto;
+            width: 40vw;
+            max-width: none;
+            height: 100dvh;
+            max-height: none;
+            margin: 0;
+            padding: clamp(10px, 2vw, 24px);
+            overflow-y: auto;
+            border: 0;
+            border-left: 2px solid #b9d0b7;
+            border-radius: 16px 0 0 16px;
+            background: var(--bg-card);
+            color: #294532;
+            box-shadow: -8px 0 24px rgba(42, 69, 46, 0.18);
+        }
+        .settings-sidebar::backdrop { background: rgba(42, 69, 46, 0.18); }
+        .settings-heading {
             display: flex;
-            flex-wrap: wrap;
-            justify-content: center;
             align-items: center;
-            gap: 10px 14px;
-            margin-bottom: 14px;
+            justify-content: space-between;
+            gap: 4px;
+            margin-bottom: 20px;
+        }
+        .settings-heading h2 { font-size: 1.05rem; }
+        .settings-close {
+            flex: none;
+            width: 32px;
+            height: 32px;
+            border: 0;
+            border-radius: 8px;
+            background: #dfeadd;
+            color: #294532;
+            font-size: 1.25rem;
+            cursor: pointer;
         }
         .size-options {
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: center;
-            gap: 6px;
+            display: grid;
+            gap: 8px;
+            width: 100%;
             border: 0;
+            margin-bottom: 20px;
         }
         .size-options legend {
-            float: left;
-            margin: 5px 8px 0 0;
+            margin-bottom: 10px;
             font-size: 0.85rem;
             font-weight: bold;
         }
         .size-options label {
-            display: inline-flex;
+            display: flex;
             align-items: center;
-            gap: 4px;
-            padding: 4px 8px;
-            border-radius: 999px;
+            gap: 6px;
+            padding: 8px;
+            border-radius: 10px;
             background: #dfeadd;
             cursor: pointer;
             font-size: 0.82rem;
         }
+        .mode-options {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 8px;
+            margin: 0 0 20px;
+            padding: 0;
+            border: 0;
+        }
+        .mode-options legend { margin-bottom: 9px; font-size: 0.8rem; font-weight: bold; }
+        .mode-options label {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            min-width: 0;
+            padding: 12px 8px;
+            border: 2px solid #c0d5bd;
+            border-radius: 12px;
+            background: #edf5e9;
+            font-size: clamp(0.85rem, 1.4vw, 1.05rem);
+            font-weight: 800;
+            text-align: center;
+            cursor: pointer;
+        }
+        .mode-options label:has(input:checked) { border-color: #638a66; background: #d9ead5; }
+        .mode-options input { flex: none; }
+        .settings-sidebar .toggle-label {
+            width: 100%;
+            padding: 10px 8px;
+            border-radius: 10px;
+        }
+        .settings-note {
+            margin-top: 16px;
+            font-size: 0.78rem;
+            line-height: 1.5;
+        }
+        .settings-sidebar .c-button {
+            width: 100%;
+            margin-top: 18px;
+            padding: 10px 6px;
+            font-size: clamp(0.75rem, 1.2vw, 0.95rem);
+        }
+        .battle-settings {
+            margin-bottom: 20px;
+        }
+        .battle-settings[hidden] { display: none; }
+        .cost-settings[hidden], .cost-panel[hidden], .team-cost[hidden],
+        .common-cost-setting[hidden], .handicap-settings[hidden], .shared-cost[hidden] { display: none; }
+        .battle-settings input[type="number"] {
+            width: 100%;
+            min-width: 0;
+            padding: 7px 8px;
+            border: 2px solid #b9d0b7;
+            border-radius: 10px;
+            background: #fff;
+            color: #294532;
+            font: inherit;
+        }
+        .setting-row {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 88px;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+        .setting-row label { font-size: 0.82rem; font-weight: 600; line-height: 1.25; }
+        .settings-sidebar .cost-mode-heading {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            width: 100%;
+            padding: 9px;
+            border-radius: 10px;
+            background: #dcebd9;
+            font-size: 0.94rem;
+            font-weight: 800;
+            cursor: pointer;
+        }
+        .cost-setting-group { margin: 12px 0 8px; border-radius: 12px; background: #edf5ea; }
+        .cost-settings { padding: 9px; }
+        .cost-settings .setting-row { margin-bottom: 6px; }
+        .cost-settings .setting-row label { font-weight: 700; }
+        .settings-sidebar .compact-toggle {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            width: 100%;
+            margin: 4px 0;
+            padding: 6px 8px;
+            border-radius: 8px;
+            background: #e7f0e5;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .cost-mode-heading input, .compact-toggle input { flex: none; width: auto; margin: 0; }
+        .handicap-settings { margin-top: 6px; padding-left: 8px; border-left: 2px solid #b9d0b7; }
+        .handicap-settings .setting-row { grid-template-columns: minmax(0, 1fr) 72px; }
+        @media screen and (max-width: 750px) {
+            .mode-options { grid-template-columns: 1fr; }
+            .setting-row, .handicap-settings .setting-row { grid-template-columns: 1fr; gap: 3px; }
+        }
+        .settings-error {
+            min-height: 1.3em;
+            margin-top: 10px;
+            color: #8a4b3c;
+            font-size: 0.78rem;
+        }
         input[type="checkbox"], input[type="radio"] {
             accent-color: var(--main-color);
+        }
+
+        .battle-only { display: none; }
+        body[data-mode="battle"] .normal-only { display: none !important; }
+        body[data-mode="battle"] .battle-only { display: block; }
+        .battle-view {
+            width: min(100%, 1320px);
+            margin-bottom: 20px;
+        }
+        .battle-target, .battle-winner {
+            text-align: center;
+            font-weight: bold;
+        }
+        .battle-target { margin-bottom: 4px; }
+        .battle-winner { min-height: 1.6em; margin-bottom: 8px; font-size: 1.1rem; }
+        .battle-winner.alpha-win { color: #8b6815; }
+        .battle-winner.bravo-win { color: #5e559e; }
+        .cost-panel {
+            margin: 14px 0 20px;
+            padding: 12px 16px;
+            border: 2px solid #b9d0b7;
+            border-radius: 16px;
+            background: #f7faf4;
+        }
+        .cost-panel summary { cursor: pointer; font-weight: bold; }
+        .cost-id-tools { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+        .cost-id-copy { align-self: flex-start; }
+        .cost-id-entry { display: flex; gap: 8px; width: 100%; }
+        .cost-id-entry input {
+            flex: 1;
+            min-width: 0;
+            padding: 8px 10px;
+            border: 2px solid #b9d0b7;
+            border-radius: 9px;
+            background: #fff;
+            color: #294532;
+            font: inherit;
+        }
+        .cost-id-entry .c-button { flex: none; padding: 8px 10px; font-size: 0.78rem; white-space: nowrap; }
+        .cost-id-status { min-height: 1.3em; margin: 0; font-size: 0.82rem; }
+        .cost-id-status.is-error { color: #8a4b3c; }
+        .cost-table-wrap { max-height: 360px; overflow: auto; margin-top: 12px; }
+        .cost-table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+        .cost-table th, .cost-table td { padding: 8px; border-bottom: 1px solid #d8e5d5; vertical-align: top; }
+        .cost-table th { width: 4.5rem; white-space: nowrap; text-align: left; font-size: 1.3rem; }
+        .cost-weapons { display: flex; flex-wrap: wrap; gap: 6px; }
+        .cost-weapons img, .cost-weapons .fallback-num { width: 48px; height: 48px; }
+        .cost-weapons img { object-fit: contain; }
+        .cost-weapons .fallback-num { display: flex; align-items: center; justify-content: center; }
+        .cost-weapon-entry { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 54px; }
+        .cost-weapon-entry.is-selected { border-radius: 8px; background: #dcebd9; }
+        .cost-weapon-image { width: 52px; height: 52px; padding: 2px; border: 0; border-radius: 8px; background: transparent; cursor: pointer; }
+        .cost-weapon-image:focus-visible, .move-cost-button:focus-visible { outline: 2px solid #42694b; outline-offset: 1px; }
+        .move-cost-button { width: 100%; height: 20px; padding: 0; border: 0; background: transparent; color: #294532; font-size: 1rem; line-height: 1; cursor: pointer; }
+        .move-cost-button:disabled { color: #aabaaa; cursor: default; }
+        .shared-cost {
+            margin: 8px 0;
+            color: #294532;
+            font-size: 1.2rem;
+            font-weight: bold;
+            text-align: center;
+        }
+        .battle-boards {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 16px;
+        }
+        .battle-team {
+            min-width: 0;
+            padding: 12px;
+            border-radius: 18px;
+            background: var(--team-bg);
+        }
+        .battle-team.alpha {
+            --team-bg: #fff9df;
+            --team-border: #d8ba59;
+            --team-ink: #6b571d;
+            --td-bg: #fff2bd;
+            --td-reach: #f2df8d;
+            --td-done: #e5cd71;
+            --td-bingo: #d7a448;
+        }
+        .battle-team.bravo {
+            --team-bg: #f1efff;
+            --team-border: #a69bda;
+            --team-ink: #514b8d;
+            --td-bg: #e8e5fa;
+            --td-reach: #ccc8ed;
+            --td-done: #aaa4d8;
+            --td-bingo: #8580c6;
+        }
+        .battle-team.is-winner { outline: 3px solid var(--team-border); }
+        .battle-team h2, .team-counts { color: var(--team-ink); text-align: center; }
+        .battle-team h2 { font-size: 1.12rem; }
+        .team-counts { margin: 4px 0 10px; font-size: 0.86rem; }
+        .team-cost { margin: 0 0 10px; color: var(--team-ink); font-size: 1.05rem; font-weight: bold; text-align: center; }
+        .battle-team .bingo-container {
+            max-width: none;
+            margin-bottom: 0;
+            background: var(--team-bg);
+            border-color: var(--team-border);
+        }
+        .team-members {
+            margin: 16px 0 0;
+            padding: 0;
+            border: 0;
+        }
+        .team-members legend {
+            margin-bottom: 10px;
+            color: var(--team-ink);
+            font-weight: bold;
+        }
+        .team-member-fields {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
+        }
+        .team-member-fields label {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            min-width: 0;
+            color: var(--team-ink);
+            font-size: 0.82rem;
+        }
+        .team-member-fields input {
+            width: 100%;
+            min-width: 0;
+            padding: 8px 10px;
+            border: 2px solid var(--team-border);
+            border-radius: 9px;
+            background: #fff;
+            color: #28352e;
+            font: inherit;
+        }
+        .team-member-fields input:focus-visible {
+            outline: 2px solid var(--team-ink);
+            outline-offset: 2px;
+        }
+        .team-random-tool {
+            width: min(100%, 960px);
+            margin: 20px auto 0;
+            padding: 18px;
+            border: 2px solid #b9d0b7;
+            border-radius: 18px;
+            background: #f7faf4;
+        }
+        .team-random-tool h2 { margin: 0 0 6px; font-size: 1.2rem; }
+        .team-random-tool > p { margin: 0 0 14px; font-size: 0.85rem; }
+        .team-random-list {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px 16px;
+        }
+        .team-random-row {
+            display: grid;
+            grid-template-columns: 1.6rem minmax(0, 1fr) minmax(6rem, 0.48fr);
+            align-items: end;
+            gap: 8px;
+        }
+        .team-random-row > span { padding-bottom: 9px; font-weight: bold; text-align: center; }
+        .team-random-row label { min-width: 0; font-size: 0.8rem; }
+        .team-random-row input {
+            display: block;
+            width: 100%;
+            min-width: 0;
+            margin-top: 4px;
+            padding: 8px 10px;
+            border: 2px solid #b9d0b7;
+            border-radius: 9px;
+            background: #fff;
+            color: #28352e;
+            font: inherit;
+        }
+        .team-random-row input:focus-visible {
+            outline: 2px solid var(--main-color);
+            outline-offset: 2px;
+        }
+        .team-random-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+        .team-random-status { min-height: 1.5em; margin: 12px 0 0; font-size: 0.85rem; }
+        .team-random-status.is-error { color: #8a4b3c; }
+        .battle-team .bingo-td.is-done,
+        .battle-team .bingo-td.is-bingo { background-image: none; }
+        .weapon-cost {
+            position: absolute;
+            top: 2px;
+            right: 2px;
+            z-index: 1;
+            min-width: 2.2em;
+            padding: 1px 3px;
+            border-radius: 6px;
+            background: rgba(255, 255, 255, 0.9);
+            color: #2d4030;
+            font-size: clamp(0.7rem, 1.1vw, 0.9rem);
+            font-weight: bold;
+            text-align: center;
+        }
+        .battle-view.has-winner .bingo-td { cursor: default; }
+        @media screen and (max-width: 860px) {
+            .battle-boards { grid-template-columns: 1fr; justify-items: center; }
+            .battle-team { width: 100%; max-width: 640px; }
+            .team-random-list { grid-template-columns: 1fr; }
         }
 
         .bingo-container {
@@ -225,7 +586,38 @@
         }
 
         /* 参考サイト仕様：立体感のある押し込みボタン */
-        .controls { display: flex; gap: 12px; }
+        .controls { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+        .id-controls {
+            display: flex;
+            gap: 8px;
+            width: min(100%, 640px);
+            margin-top: 14px;
+        }
+        .id-controls input {
+            flex: 1;
+            min-width: 0;
+            padding: 10px 12px;
+            border: 2px solid #b9d0b7;
+            border-radius: 0.8rem;
+            background: #fff;
+            color: #294532;
+            font: inherit;
+        }
+        .id-controls input:focus-visible {
+            outline: 2px solid var(--main-color);
+            outline-offset: 2px;
+        }
+        .id-status {
+            min-height: 1.5em;
+            margin-top: 8px;
+            font-size: 0.82rem;
+            text-align: center;
+        }
+        .id-status.is-error { color: #8a4b3c; }
+        @media screen and (max-width: 500px) {
+            .id-controls { flex-wrap: wrap; }
+            .id-controls input, .id-controls button { width: 100%; flex-basis: 100%; }
+        }
         .c-button {
             padding: 10px 20px;
             background: var(--main-color);
@@ -248,63 +640,384 @@
         }
     </style>
 </head>
-<body>
+<body data-mode="normal">
 
 <header>
+    <button class="settings-button" id="settings-button" type="button" aria-controls="settings-sidebar" aria-expanded="false" onclick="openSettings()">⚙ 設定</button>
     <div class="brand">Produced by DarkBringer</div>
     <h1>Random Weapon Bingo</h1>
 </header>
 
+<dialog class="settings-sidebar" id="settings-sidebar" aria-labelledby="settings-title" onclick="handleSettingsClick(event)" onclose="settingsClosed()">
+    <div class="settings-heading">
+        <h2 id="settings-title">カード設定</h2>
+        <button class="settings-close" type="button" aria-label="設定を閉じる" onclick="closeSettings()">×</button>
+    </div>
+    <fieldset class="mode-options">
+        <legend>モード</legend>
+        <label><input type="radio" name="game-mode" value="normal" checked onchange="updateModeSettings()">通常モード</label>
+        <label><input type="radio" name="game-mode" value="battle" onchange="updateModeSettings()">バトルモード</label>
+    </fieldset>
+    <div class="battle-settings" id="battle-settings" hidden>
+        <div class="setting-row">
+            <label for="target-bingos-input">勝利に必要なビンゴ数</label>
+            <input type="number" id="target-bingos-input" min="1" max="12" step="1" value="2">
+        </div>
+        <div class="setting-row">
+            <label for="strength-tolerance">チームの平均強さの差の許容値</label>
+            <input type="number" id="strength-tolerance" min="0" step="1" value="300" inputmode="numeric">
+        </div>
+        <div class="cost-setting-group">
+            <label class="cost-mode-heading"><input type="checkbox" id="cost-mode" onchange="updateCostSettings()">コストモードを採用</label>
+            <div class="cost-settings" id="cost-settings" hidden>
+                <div class="common-cost-setting setting-row" id="common-cost-setting">
+                    <label for="target-cost-input">カード1枚の目標合計コスト</label>
+                    <input type="number" id="target-cost-input" min="1" step="1" value="150" inputmode="numeric">
+                </div>
+                <label class="compact-toggle"><input type="checkbox" id="handicap-mode" onchange="updateCostSettings()">ハンデモード</label>
+                <div class="handicap-settings" id="handicap-settings" hidden>
+                    <div class="setting-row">
+                        <label for="alpha-target-cost">アルファチームの目標合計コスト</label>
+                        <input type="number" id="alpha-target-cost" min="1" step="1" value="150" inputmode="numeric">
+                    </div>
+                    <div class="setting-row">
+                        <label for="bravo-target-cost">ブラボーチームの目標合計コスト</label>
+                        <input type="number" id="bravo-target-cost" min="1" step="1" value="150" inputmode="numeric">
+                    </div>
+                </div>
+            </div>
+        </div>
+        <label class="compact-toggle"><input type="checkbox" id="unified-board">ビンゴカードを統一する</label>
+    </div>
+    <fieldset class="size-options">
+        <legend>ビンゴの枠数</legend>
+        <label><input type="radio" name="board-size" value="3" onchange="updateBingoTargetLimit()">3×3</label>
+        <label><input type="radio" name="board-size" value="5" checked onchange="updateBingoTargetLimit()">5×5</label>
+        <label><input type="radio" name="board-size" value="7" onchange="updateBingoTargetLimit()">7×7</label>
+        <label><input type="radio" name="board-size" value="9" onchange="updateBingoTargetLimit()">9×9</label>
+        <label><input type="radio" name="board-size" value="11" onchange="updateBingoTargetLimit()">11×11</label>
+    </fieldset>
+    <label class="toggle-label">
+        <input type="checkbox" id="random-center">
+        真ん中ランダム
+    </label>
+    <p class="settings-note">カード設定とコストモードは「カードを生成する」で反映されます。強さの許容値は「強さ均等ランダム」で使用します。</p>
+    <p class="settings-error" id="settings-error" role="alert"></p>
+    <button class="c-button" type="button" onclick="generateCardFromSidebar()">カードを生成する</button>
+</dialog>
+
 <div class="toolbar">
-    <span class="badge-bingo">BINGO: <span id="bingo-num">0</span></span>
-    <span class="badge-reach">REACH: <span id="reach-num">0</span></span>
+    <span class="badge-bingo normal-only">BINGO: <span id="bingo-num">0</span></span>
+    <span class="badge-reach normal-only">REACH: <span id="reach-num">0</span></span>
     <label class="toggle-label">
         <input type="checkbox" id="toggle-name" onchange="toggleNameDisplay()">
         名前を表示
     </label>
 </div>
 
-<div class="settings">
-    <fieldset class="size-options">
-        <legend>カードの枠数</legend>
-        <label><input type="radio" name="board-size" value="3">3×3</label>
-        <label><input type="radio" name="board-size" value="5" checked>5×5</label>
-        <label><input type="radio" name="board-size" value="7">7×7</label>
-        <label><input type="radio" name="board-size" value="9">9×9</label>
-        <label><input type="radio" name="board-size" value="11">11×11</label>
-    </fieldset>
-    <label class="toggle-label">
-        <input type="checkbox" id="random-center">
-        真ん中ランダム
-    </label>
-</div>
-
-<div class="bingo-container" id="bingo-box">
+<div class="bingo-container normal-only" id="bingo-box">
     <div class="bingo-grid" id="bingo-grid"></div>
 </div>
 
+<section class="battle-view battle-only" id="battle-view" aria-label="バトルモード">
+    <details class="cost-panel" id="cost-panel" open hidden>
+        <summary>武器コスト表（10〜1）</summary>
+        <div class="cost-id-tools">
+            <button class="c-button sub cost-id-copy" type="button" onclick="copyCostTableId()">コスト表をコピー</button>
+            <div class="cost-id-entry">
+                <input type="text" id="cost-id-input" aria-label="コスト表ID" placeholder="コスト表IDを入力または貼り付け" maxlength="200" autocomplete="off" spellcheck="false" oninput="setCostIdStatus('')">
+                <button class="c-button sub" type="button" onclick="generateFromCostTableId()">IDのコスト表を生成</button>
+            </div>
+            <p class="cost-id-status" id="cost-id-status" role="status" aria-live="polite"></p>
+        </div>
+        <div class="cost-table-wrap"><table class="cost-table"><tbody id="cost-table-body"></tbody></table></div>
+    </details>
+    <p class="battle-target">先に <span id="target-bingos-display">2</span> ビンゴしたチームの勝利</p>
+    <p class="shared-cost" id="shared-cost" hidden></p>
+    <p class="battle-winner" id="battle-winner" role="status" aria-live="polite"></p>
+    <div class="battle-boards">
+        <section class="battle-team alpha" id="team-alpha">
+            <h2>アルファチーム</h2>
+            <p class="team-counts">BINGO: <span id="alpha-bingo-num">0</span>　REACH: <span id="alpha-reach-num">0</span></p>
+            <p class="team-cost" id="alpha-cost" hidden></p>
+            <div class="bingo-container" id="alpha-box"><div class="bingo-grid" id="alpha-grid"></div></div>
+            <fieldset class="team-members">
+                <legend>チームメンバー</legend>
+                <div class="team-member-fields">
+                    <label>メンバー1<input type="text" id="alpha-member-1" name="alpha-member-1" maxlength="40" autocomplete="off"></label>
+                    <label>メンバー2<input type="text" id="alpha-member-2" name="alpha-member-2" maxlength="40" autocomplete="off"></label>
+                    <label>メンバー3<input type="text" id="alpha-member-3" name="alpha-member-3" maxlength="40" autocomplete="off"></label>
+                    <label>メンバー4<input type="text" id="alpha-member-4" name="alpha-member-4" maxlength="40" autocomplete="off"></label>
+                    <label>メンバー5<input type="text" id="alpha-member-5" name="alpha-member-5" maxlength="40" autocomplete="off"></label>
+                </div>
+            </fieldset>
+        </section>
+        <section class="battle-team bravo" id="team-bravo">
+            <h2>ブラボーチーム</h2>
+            <p class="team-counts">BINGO: <span id="bravo-bingo-num">0</span>　REACH: <span id="bravo-reach-num">0</span></p>
+            <p class="team-cost" id="bravo-cost" hidden></p>
+            <div class="bingo-container" id="bravo-box"><div class="bingo-grid" id="bravo-grid"></div></div>
+            <fieldset class="team-members">
+                <legend>チームメンバー</legend>
+                <div class="team-member-fields">
+                    <label>メンバー1<input type="text" id="bravo-member-1" name="bravo-member-1" maxlength="40" autocomplete="off"></label>
+                    <label>メンバー2<input type="text" id="bravo-member-2" name="bravo-member-2" maxlength="40" autocomplete="off"></label>
+                    <label>メンバー3<input type="text" id="bravo-member-3" name="bravo-member-3" maxlength="40" autocomplete="off"></label>
+                    <label>メンバー4<input type="text" id="bravo-member-4" name="bravo-member-4" maxlength="40" autocomplete="off"></label>
+                    <label>メンバー5<input type="text" id="bravo-member-5" name="bravo-member-5" maxlength="40" autocomplete="off"></label>
+                </div>
+            </fieldset>
+        </section>
+    </div>
+    <section class="team-random-tool" aria-labelledby="team-random-title">
+        <h2 id="team-random-title">チームランダムツール</h2>
+        <p>10人の名前と強さを入力してください。強さが空欄の場合は0として扱います。強さ均等ランダムは両チームの平均強さの差で判定します。</p>
+        <div class="team-random-list">
+            <div class="team-random-row"><span>1</span><label>名前<input type="text" id="player-name-1" maxlength="40" autocomplete="off"></label><label>強さ<input type="text" id="player-strength-1" inputmode="numeric" pattern="[0-9]*" oninput="keepStrengthDigits(this)"></label></div>
+            <div class="team-random-row"><span>2</span><label>名前<input type="text" id="player-name-2" maxlength="40" autocomplete="off"></label><label>強さ<input type="text" id="player-strength-2" inputmode="numeric" pattern="[0-9]*" oninput="keepStrengthDigits(this)"></label></div>
+            <div class="team-random-row"><span>3</span><label>名前<input type="text" id="player-name-3" maxlength="40" autocomplete="off"></label><label>強さ<input type="text" id="player-strength-3" inputmode="numeric" pattern="[0-9]*" oninput="keepStrengthDigits(this)"></label></div>
+            <div class="team-random-row"><span>4</span><label>名前<input type="text" id="player-name-4" maxlength="40" autocomplete="off"></label><label>強さ<input type="text" id="player-strength-4" inputmode="numeric" pattern="[0-9]*" oninput="keepStrengthDigits(this)"></label></div>
+            <div class="team-random-row"><span>5</span><label>名前<input type="text" id="player-name-5" maxlength="40" autocomplete="off"></label><label>強さ<input type="text" id="player-strength-5" inputmode="numeric" pattern="[0-9]*" oninput="keepStrengthDigits(this)"></label></div>
+            <div class="team-random-row"><span>6</span><label>名前<input type="text" id="player-name-6" maxlength="40" autocomplete="off"></label><label>強さ<input type="text" id="player-strength-6" inputmode="numeric" pattern="[0-9]*" oninput="keepStrengthDigits(this)"></label></div>
+            <div class="team-random-row"><span>7</span><label>名前<input type="text" id="player-name-7" maxlength="40" autocomplete="off"></label><label>強さ<input type="text" id="player-strength-7" inputmode="numeric" pattern="[0-9]*" oninput="keepStrengthDigits(this)"></label></div>
+            <div class="team-random-row"><span>8</span><label>名前<input type="text" id="player-name-8" maxlength="40" autocomplete="off"></label><label>強さ<input type="text" id="player-strength-8" inputmode="numeric" pattern="[0-9]*" oninput="keepStrengthDigits(this)"></label></div>
+            <div class="team-random-row"><span>9</span><label>名前<input type="text" id="player-name-9" maxlength="40" autocomplete="off"></label><label>強さ<input type="text" id="player-strength-9" inputmode="numeric" pattern="[0-9]*" oninput="keepStrengthDigits(this)"></label></div>
+            <div class="team-random-row"><span>10</span><label>名前<input type="text" id="player-name-10" maxlength="40" autocomplete="off"></label><label>強さ<input type="text" id="player-strength-10" inputmode="numeric" pattern="[0-9]*" oninput="keepStrengthDigits(this)"></label></div>
+        </div>
+        <div class="team-random-actions">
+            <button class="c-button" type="button" onclick="assignRandomTeams(false)">完全ランダム</button>
+            <button class="c-button sub" type="button" onclick="assignRandomTeams(true)">強さ均等ランダム</button>
+        </div>
+        <p class="team-random-status" id="team-random-status" role="status" aria-live="polite"></p>
+    </section>
+</section>
+
 <div class="controls">
     <button class="c-button" onclick="requestGenerateCard()">カードを生成する</button>
-    <button class="c-button sub" onclick="resetHoles()">穴をリセット</button>
+    <button class="c-button sub normal-only" onclick="copyCardId()">カードIDを作成してコピー</button>
 </div>
+<div class="id-controls normal-only">
+    <input type="text" id="card-id-input" aria-label="カードID" placeholder="カードIDを入力または貼り付け" autocomplete="off" spellcheck="false" oninput="setIdStatus('')">
+    <button class="c-button sub" onclick="generateFromId()">IDのカードを生成</button>
+</div>
+<p class="id-status normal-only" id="id-status" role="status" aria-live="polite"></p>
 
 <script>
-    // RandNum_000.png 〜 RandNum_154.png（計155個）を自動生成
-    // 個別の名前を付けたい場合は name の部分を書き換え可能
-    const TOTAL_IMAGES = 155;
+    // 配列の順番が RandNum_000.png 〜 RandNum_154.png に対応する
+    const weaponNames = [
+        "スプラシューター",
+        "わかばシューター",
+        "プロモデラーMG",
+        "N-ZAP85",
+        ".96ガロン",
+        "ジェットスイーパー",
+        "スプラシューターコラボ",
+        "スプラシューター煌",
+        "シャープマーカー",
+        "シャープマーカーネオ",
+        "シャープマーカーGECK",
+        "ボールドマーカー",
+        "ボールドマーカーネオ",
+        "プロモデラーRG",
+        "プロモデラー彩",
+        ".52ガロン",
+        "N-ZAP89",
+        "プライムシューター",
+        "プライムシューターコラボ",
+        "プライムシューターFRZN",
+        "もみじシューター",
+        "ボトルカイザー",
+        "ボトルカイザーフォイル",
+        ".52ガロンデコ",
+        ".96ガロンデコ",
+        ".96ガロン爪",
+        "ジェットスイーパーカスタム",
+        "ジェットスイーパーCOBR",
+        "スペースシューター",
+        "スペースシューターコラボ",
+        "H3リールガン",
+        "H3リールガンD",
+        "H3リールガンSNAK",
+        "L3リールガン",
+        "L3リールガンD",
+        "L3リールガン箔",
+        "スプラローラー",
+        "カーボンローラー",
+        "スプラローラーコラボ",
+        "カーボンローラーデコ",
+        "カーボンローラーANGL",
+        "ダイナモローラー",
+        "ヴァリアブルローラー",
+        "ダイナモローラーテスラ",
+        "ダイナモローラー冥",
+        "ヴァリアブルローラーフォイル",
+        "ワイドローラー",
+        "ワイドローラーコラボ",
+        "ワイドローラー惑",
+        "パブロ",
+        "パブロ・ヒュー",
+        "ホクサイ",
+        "ホクサイ・ヒュー",
+        "ホクサイ彗",
+        "フィンセント",
+        "フィンセント・ヒュー",
+        "フィンセントBRNZ",
+        "スプラチャージャー",
+        "リッター4K",
+        "スクイックリン",
+        "リッター4Kカスタム",
+        "ソイチューバー",
+        "ソイチューバーカスタム",
+        "14式竹筒銃・甲",
+        "14式竹筒銃・乙",
+        "スプラチャージャーコラボ",
+        "スプラチャージャーFRST",
+        "R-PEN/5H",
+        "R-PEN/5B",
+        "スクイックリンβ",
+        "ロングブラスター",
+        "ノヴァブラスター",
+        "ラピッドブラスター",
+        "ホットブラスター",
+        "クラッシュブラスター",
+        "Rブラスターエリート",
+        "Rブラスターエリートデコ",
+        "RブラスターエリートWNTR",
+        "クラッシュブラスターネオ",
+        "ラピッドブラスターデコ",
+        "ロングブラスターカスタム",
+        "ホットブラスターカスタム",
+        "ホットブラスター艶",
+        "S-BLAST92",
+        "S-BLAST91",
+        "ノヴァブラスターネオ",
+        "バケットスロッシャー",
+        "バケットスロッシャーデコ",
+        "ヒッセン",
+        "スクリュースロッシャー",
+        "オーバーフロッシャー",
+        "オーバーフロッシャーデコ",
+        "ヒッセン・ヒュー",
+        "ヒッセンASH",
+        "モップリン",
+        "モップリンD",
+        "モップリン角",
+        "スクリュースロッシャーネオ",
+        "エクスプロッシャー",
+        "エクスプロッシャーカスタム",
+        "バレルスピナー",
+        "ハイドラント",
+        "スプラスピナー",
+        "ノーチラス47",
+        "クーゲルシュライバー",
+        "クーゲルシュライバー・ヒュー",
+        "イグザミナー",
+        "イグザミナー・ヒュー",
+        "ハイドラントカスタム",
+        "ハイドラント圧",
+        "スプラスピナーコラボ",
+        "スプラスピナーPYTN",
+        "ノーチラス79",
+        "バレルスピナーデコ",
+        "スプラマニューバー",
+        "スパッタリー",
+        "デュアルスイーパー",
+        "ケルビン525",
+        "クアッドホッパーブラック",
+        "デュアルスイーパーカスタム",
+        "デュアルスイーパー蹄",
+        "ケルビン525デコ",
+        "ガエンFF",
+        "ガエンFFカスタム",
+        "スプラマニューバーコラボ",
+        "スプラマニューバー耀",
+        "スパッタリー・ヒュー",
+        "スパッタリーOWL",
+        "クアッドホッパーホワイト",
+        "パラシェルター",
+        "キャンピングシェルター",
+        "スパイガジェット",
+        "スパイガジェットソレーラ",
+        "スパイガジェット繚",
+        "24式張替傘・甲",
+        "24式張替傘・乙",
+        "パラシェルターソレーラ",
+        "キャンピングシェルターソレーラ",
+        "キャンピングシェルターCREM",
+        "ドライブワイパー",
+        "ジムワイパー",
+        "デンタルワイパーミント",
+        "デンタルワイパースミ",
+        "ドライブワイパーデコ",
+        "ドライブワイパーRUST",
+        "ジムワイパー・ヒュー",
+        "ジムワイパー封",
+        "トライストリンガー",
+        "LACT-450",
+        "トライストリンガーコラボ",
+        "トライストリンガー燈",
+        "フルイドV",
+        "フルイドVカスタム",
+        "LACT-450デコ",
+        "LACT-450MILK"
+    ];
+    const fallbackWeaponRanks = Object.freeze([3,22,56,7,20,77,94,77,11,77,94,33,77,110,110,1,135,8,37,77,66,66,135,50,42,94,135,110,135,56,110,94,110,110,135,56,8,110,72,19,135,4,94,94,94,110,66,110,77,110,39,51,51,94,66,94,135,72,25,45,42,135,135,72,77,135,135,12,110,135,77,45,51,2,77,72,14,28,94,77,110,10,110,77,37,16,5,110,110,77,94,56,24,72,66,45,77,41,94,77,6,110,56,34,45,135,110,94,77,39,77,110,94,51,12,17,28,51,31,135,77,135,135,110,56,66,15,56,94,110,110,56,110,110,42,110,35,35,135,17,27,22,56,135,135,31,45,110,135,25,28,21,94,135,56]);
+    const TOTAL_IMAGES = weaponNames.length;
     const itemPool = Array.from({ length: TOTAL_IMAGES }, (_, i) => {
         const num = String(i).padStart(3, "0");
         return {
             id: num,
-            name: `Item ${num}`,
+            name: weaponNames[i],
             src: `images/RandNum_${num}.png`
         };
     });
+    let availableWeaponRanks = fallbackWeaponRanks;
+
+    function parseWeaponRanks(text) {
+        const rows = text.trim().split(/\r?\n/);
+        if (rows.length !== TOTAL_IMAGES) throw new Error("武器順位データの件数が正しくありません");
+        const ranks = Array(TOTAL_IMAGES);
+        for (const row of rows) {
+            const match = row.match(/^(\d{3}) (\d{3}) (.+)$/);
+            if (!match) throw new Error("武器順位データの形式が正しくありません");
+            const id = Number(match[1]);
+            const rank = Number(match[2]);
+            if (id >= TOTAL_IMAGES || ranks[id] !== undefined ||
+                match[3] !== weaponNames[id] || rank < 1 || rank > TOTAL_IMAGES) {
+                throw new Error("武器順位データの内容が正しくありません");
+            }
+            ranks[id] = rank;
+        }
+        if (ranks.some(rank => rank === undefined)) throw new Error("武器順位データが不足しています");
+        return ranks;
+    }
+
+    // 公開ページではDataの最新版を読み、file://で開いたときは内蔵データを使う。
+    if (typeof location !== "undefined" && location.protocol !== "file:" && typeof fetch === "function") {
+        fetch("Data/WeaponData.txt", { cache: "no-store" })
+            .then(response => {
+                if (!response.ok) throw new Error("武器順位データを取得できません");
+                return response.text();
+            })
+            .then(text => { availableWeaponRanks = parseWeaponRanks(text); })
+            .catch(() => { /* 内蔵の順位データを使う */ });
+    }
 
     let boardSize = 5;
     let lines = [];
     let board = [];
     let opened = [];
+    let currentMode = "normal";
+    let targetBingos = 2;
+    const teamTargetCosts = { alpha: 150, bravo: 150 };
+    let currentCostMode = false;
+    let currentHandicapMode = false;
+    let currentUnifiedBoard = false;
+    const costOverrides = new Map();
+    let activeCostPool = null;
+    let selectedCostWeaponId = null;
+    let winner = null;
+    const teamBoards = { alpha: null, bravo: null };
 
     function makeLines(size) {
         const result = [];
@@ -328,83 +1041,741 @@
         return arr;
     }
 
+    function keepStrengthDigits(input) {
+        input.value = input.value
+            .replace(/[０-９]/g, digit => String.fromCharCode(digit.charCodeAt(0) - 0xfee0))
+            .replace(/[^0-9]/g, "");
+    }
+
+    function setTeamRandomStatus(message, isError = false) {
+        const status = document.getElementById("team-random-status");
+        status.textContent = message;
+        status.classList.toggle("is-error", isError);
+    }
+
+    function readTeamPlayers() {
+        return Array.from({ length: 10 }, (_, index) => {
+            const number = index + 1;
+            const name = document.getElementById(`player-name-${number}`).value.trim();
+            const rawStrength = document.getElementById(`player-strength-${number}`).value.trim();
+            if (!name) throw new Error(`${number}人目の名前を入力してください`);
+            if (rawStrength && !/^[0-9]+$/.test(rawStrength)) {
+                throw new Error(`${number}人目の強さは数字で入力してください`);
+            }
+            return { name, strength: rawStrength ? BigInt(rawStrength) : 0n };
+        });
+    }
+
+    function readStrengthTolerance() {
+        const value = document.getElementById("strength-tolerance").value.trim();
+        if (!/^[0-9]+$/.test(value)) {
+            throw new Error("設定の強さ許容値は0以上の整数で入力してください");
+        }
+        return BigInt(value);
+    }
+
+    function makeBalancedTeams(players, tolerance) {
+        const total = players.reduce((sum, player) => sum + player.strength, 0n);
+        const withinTolerance = [];
+        let closest = [];
+        let smallestDifference = null;
+        for (let mask = 0; mask < 1 << 10; mask++) {
+            const alphaIndices = players.flatMap((_, index) => mask & (1 << index) ? [index] : []);
+            if (alphaIndices.length !== 5) continue;
+            const alphaTotal = alphaIndices.reduce((sum, index) => sum + players[index].strength, 0n);
+            const difference = alphaTotal * 2n > total
+                ? alphaTotal * 2n - total : total - alphaTotal * 2n;
+            if (difference <= tolerance * 5n) withinTolerance.push(mask);
+            if (smallestDifference === null || difference < smallestDifference) {
+                smallestDifference = difference;
+                closest = [mask];
+            } else if (difference === smallestDifference) {
+                closest.push(mask);
+            }
+        }
+        const usedFallback = withinTolerance.length === 0;
+        const choices = usedFallback ? closest : withinTolerance;
+        const mask = choices[Math.floor(Math.random() * choices.length)];
+        const alpha = shuffle(players.filter((_, index) => mask & (1 << index)));
+        const bravo = shuffle(players.filter((_, index) => !(mask & (1 << index))));
+        return { alpha, bravo, usedFallback };
+    }
+
+    function formatTeamAverage(total) {
+        const whole = total / 5n;
+        const decimal = (total % 5n) * 2n;
+        return decimal ? `${whole}.${decimal}` : String(whole);
+    }
+
+    function assignRandomTeams(balanceStrength) {
+        let players;
+        let teams;
+        try {
+            players = readTeamPlayers();
+            teams = balanceStrength
+                ? makeBalancedTeams(players, readStrengthTolerance())
+                : { alpha: shuffle(players).slice(0, 5), bravo: null, usedFallback: false };
+            if (!balanceStrength) teams.bravo = shuffle(players.filter(player => !teams.alpha.includes(player)));
+        } catch (error) {
+            setTeamRandomStatus(error.message, true);
+            return;
+        }
+        for (const team of ["alpha", "bravo"]) {
+            teams[team].forEach((player, index) => {
+                document.getElementById(`${team}-member-${index + 1}`).value = player.name;
+            });
+        }
+        const alphaTotal = teams.alpha.reduce((sum, player) => sum + player.strength, 0n);
+        const bravoTotal = teams.bravo.reduce((sum, player) => sum + player.strength, 0n);
+        const difference = alphaTotal > bravoTotal ? alphaTotal - bravoTotal : bravoTotal - alphaTotal;
+        const prefix = teams.usedFallback ? "許容値内に分けられないため、平均差が最小の組み合わせを選びました。" : "チームを分けました。";
+        setTeamRandomStatus(`${prefix} アルファ平均 ${formatTeamAverage(alphaTotal)}、ブラボー平均 ${formatTeamAverage(bravoTotal)}（差 ${formatTeamAverage(difference)}）`);
+    }
+
+    function openSettings() {
+        const sidebar = document.getElementById("settings-sidebar");
+        if (sidebar.open) return;
+        sidebar.showModal();
+        document.getElementById("settings-button").setAttribute("aria-expanded", "true");
+    }
+
+    function closeSettings() {
+        const sidebar = document.getElementById("settings-sidebar");
+        if (sidebar.open) sidebar.close();
+    }
+
+    function handleSettingsClick(event) {
+        if (event.clientX < event.currentTarget.getBoundingClientRect().left) closeSettings();
+    }
+
+    function settingsClosed() {
+        const button = document.getElementById("settings-button");
+        button.setAttribute("aria-expanded", "false");
+        button.focus();
+    }
+
     function toggleNameDisplay() {
-        const box = document.getElementById("bingo-box");
         const checked = document.getElementById("toggle-name").checked;
-        box.classList.toggle("show-names", checked);
+        document.querySelectorAll(".bingo-container").forEach(box =>
+            box.classList.toggle("show-names", checked));
+    }
+
+    function updateModeSettings() {
+        const battle = document.querySelector('input[name="game-mode"]:checked').value === "battle";
+        document.getElementById("battle-settings").hidden = !battle;
+        updateCostSettings();
+        document.getElementById("settings-error").textContent = "";
+    }
+
+    function updateCostSettings() {
+        const battle = document.querySelector('input[name="game-mode"]:checked').value === "battle";
+        const cost = battle && document.getElementById("cost-mode").checked;
+        const handicap = cost && document.getElementById("handicap-mode").checked;
+        document.getElementById("cost-settings").hidden = !cost;
+        document.getElementById("common-cost-setting").hidden = !cost || handicap;
+        document.getElementById("handicap-settings").hidden = !handicap;
+    }
+
+    function updateBingoTargetLimit() {
+        const size = Number(document.querySelector('input[name="board-size"]:checked').value);
+        const input = document.getElementById("target-bingos-input");
+        input.max = 2 * size + 2;
+        if (Number(input.value) > Number(input.max)) input.value = input.max;
+    }
+
+    function readPendingSettings() {
+        const mode = document.querySelector('input[name="game-mode"]:checked').value;
+        const size = Number(document.querySelector('input[name="board-size"]:checked').value);
+        const randomCenter = document.getElementById("random-center").checked;
+        const target = Number(document.getElementById("target-bingos-input").value);
+        const costMode = mode === "battle" && document.getElementById("cost-mode").checked;
+        const handicapMode = costMode && document.getElementById("handicap-mode").checked;
+        const unifiedBoard = mode === "battle" && document.getElementById("unified-board").checked;
+        if (mode === "battle" && (!Number.isInteger(target) || target < 1 || target > 2 * size + 2)) {
+            throw new Error(`ビンゴ数は1〜${2 * size + 2}の整数で入力してください`);
+        }
+        function readCost(id, label) {
+            const text = document.getElementById(id).value.trim();
+            const value = Number(text);
+            if (!/^\d+$/.test(text) || !Number.isSafeInteger(value) || value < 1) {
+                throw new Error(`${label}は1以上の整数で入力してください`);
+            }
+            return value;
+        }
+        let targetCosts = null;
+        if (costMode) {
+            if (handicapMode) {
+                targetCosts = {
+                    alpha: readCost("alpha-target-cost", "アルファチームの目標合計コスト"),
+                    bravo: readCost("bravo-target-cost", "ブラボーチームの目標合計コスト")
+                };
+            } else {
+                const value = readCost("target-cost-input", "目標合計コスト");
+                targetCosts = { alpha: value, bravo: value };
+            }
+        }
+        if (costMode && handicapMode && unifiedBoard && targetCosts.alpha !== targetCosts.bravo) {
+            throw new Error("カードを統一する場合、両チームの目標コストを同じ値にしてください");
+        }
+        return { mode, size, randomCenter, target, costMode, handicapMode, unifiedBoard, targetCosts };
+    }
+
+    function setIdStatus(message, isError = false) {
+        const status = document.getElementById("id-status");
+        status.textContent = message;
+        status.classList.toggle("is-error", isError);
+    }
+
+    function confirmCardReplacement() {
+        const hasChanges = currentMode === "battle"
+            ? Object.values(teamBoards).some(team => team && team.items.some(
+                (item, index) => team.marked[index] !== Boolean(item.free)))
+            : board.some((item, index) => opened[index] !== Boolean(item.free));
+        return !hasChanges || window.confirm("現在のビンゴカードの内容が削除されますがよろしいですか");
     }
 
     function requestGenerateCard() {
-        const hasChanges = board.some((item, index) => opened[index] !== Boolean(item.free));
-        if (hasChanges && !window.confirm("現在のビンゴカードの内容が削除されますがよろしいですか")) {
-            return;
+        let settings;
+        try {
+            settings = readPendingSettings();
+            if (settings.mode === "battle") settings.preparedCards = prepareBattleCards(settings);
+            document.getElementById("settings-error").textContent = "";
+        } catch (error) {
+            document.getElementById("settings-error").textContent = error.message;
+            openSettings();
+            return false;
         }
-        generateCard();
+        if (!confirmCardReplacement()) return false;
+        generateCard(settings);
+        return true;
     }
 
-    function generateCard() {
-        boardSize = Number(document.querySelector('input[name="board-size"]:checked').value);
-        const centerIndex = Math.floor(boardSize * boardSize / 2);
-        const randomCenter = document.getElementById("random-center").checked;
-        const picked = shuffle(itemPool).slice(0, boardSize * boardSize - (randomCenter ? 0 : 1));
-        board = randomCenter
+    function generateCardFromSidebar() {
+        if (requestGenerateCard()) closeSettings();
+    }
+
+    function applyCard(items, size, marked) {
+        currentMode = "normal";
+        currentCostMode = false;
+        currentHandicapMode = false;
+        currentUnifiedBoard = false;
+        document.body.dataset.mode = "normal";
+        boardSize = size;
+        board = items;
+        opened = marked;
+        lines = makeLines(size);
+        const gridEl = document.getElementById("bingo-grid");
+        gridEl.style.setProperty("--board-size", size);
+        gridEl.dataset.size = size;
+        render();
+    }
+
+    function makeBoard(size, randomCenter) {
+        const centerIndex = Math.floor(size * size / 2);
+        const picked = shuffle(itemPool).slice(0, size * size - (randomCenter ? 0 : 1));
+        const items = randomCenter
             ? picked
             : [...picked.slice(0, centerIndex), { free: true }, ...picked.slice(centerIndex)];
-        opened = Array(boardSize * boardSize).fill(false);
-        if (!randomCenter) opened[centerIndex] = true;
-        lines = makeLines(boardSize);
-        const gridEl = document.getElementById("bingo-grid");
-        gridEl.style.setProperty("--board-size", boardSize);
-        gridEl.dataset.size = boardSize;
-        render();
+        const marked = Array(size * size).fill(false);
+        if (!randomCenter) marked[centerIndex] = true;
+        return { items, marked };
     }
 
-    function resetHoles() {
-        opened = Array(board.length).fill(false);
+    function makeCostedPool(ranks) {
+        if (ranks.length !== TOTAL_IMAGES) throw new Error("武器順位データが不足しています");
+        const sorted = itemPool.map((item, index) => ({ ...item, rank: ranks[index] }))
+            .sort((left, right) => left.rank - right.rank || Number(left.id) - Number(right.id));
+        sorted.forEach((item, index) => {
+            item.cost = costOverrides.get(item.id) ?? Math.max(1, 10 - Math.floor(index / 15));
+        });
+        return sorted;
+    }
+
+    function chooseExactCostItems(pool, count, goal) {
+        const groups = Array.from({ length: 10 }, (_, index) =>
+            pool.filter(item => item.cost === 10 - index));
+        const allCosts = pool.map(item => item.cost).sort((a, b) => a - b);
+        const minimum = allCosts.slice(0, count).reduce((sum, cost) => sum + cost, 0);
+        const maximum = allCosts.slice(-count).reduce((sum, cost) => sum + cost, 0);
+        if (goal < minimum || goal > maximum) {
+            throw new Error(`この枠数の目標コストは${minimum}〜${maximum}で指定してください`);
+        }
+
+        const bounds = Array.from({ length: 11 }, (_, index) => {
+            const costs = groups.slice(index).flatMap(group => group.map(item => item.cost)).sort((a, b) => a - b);
+            const min = [0], max = [0];
+            for (let i = 0; i < costs.length; i++) {
+                min.push(min[i] + costs[i]);
+                max.push(max[i] + costs[costs.length - 1 - i]);
+            }
+            return { min, max };
+        });
+        const memo = new Map();
+        function search(index, remainingCount, remainingCost) {
+            if (remainingCount === 0) return remainingCost === 0
+                ? { variety: 0, spread: 0, take: 0 } : null;
+            if (index === 10 || remainingCount >= bounds[index].min.length ||
+                remainingCost < bounds[index].min[remainingCount] ||
+                remainingCost > bounds[index].max[remainingCount]) return null;
+            const key = `${index}:${remainingCount}:${remainingCost}`;
+            if (memo.has(key)) return memo.get(key);
+            const cost = 10 - index;
+            const maxTake = Math.min(groups[index].length, remainingCount, Math.floor(remainingCost / cost));
+            const ideal = remainingCount / (10 - index);
+            const choices = shuffle(Array.from({ length: maxTake + 1 }, (_, take) => take))
+                .sort((left, right) => Math.abs(left - ideal) - Math.abs(right - ideal));
+            let best = null;
+            let ties = 0;
+            for (const take of choices) {
+                const rest = search(index + 1, remainingCount - take, remainingCost - take * cost);
+                if (!rest) continue;
+                const variety = rest.variety + (take > 0 ? 1 : 0);
+                const spread = rest.spread + take * take;
+                if (!best || variety > best.variety ||
+                    (variety === best.variety && spread < best.spread)) {
+                    best = { variety, spread, take };
+                    ties = 1;
+                } else if (variety === best.variety && spread === best.spread) {
+                    ties++;
+                    if (Math.random() < 1 / ties) best.take = take;
+                }
+                const tierCount = 10 - index;
+                const even = Math.floor(remainingCount / tierCount);
+                const extra = remainingCount % tierCount;
+                const bestPossibleSpread = (tierCount - extra) * even * even + extra * (even + 1) * (even + 1);
+                if (best.variety === Math.min(remainingCount, tierCount) &&
+                    best.spread === bestPossibleSpread) break;
+            }
+            memo.set(key, best);
+            return best;
+        }
+        if (!search(0, count, goal)) throw new Error("その目標コストに一致する組み合わせを作れません");
+        const counts = [];
+        let remainingCount = count;
+        let remainingCost = goal;
+        for (let index = 0; index < 10; index++) {
+            const take = search(index, remainingCount, remainingCost).take;
+            counts.push(take);
+            remainingCount -= take;
+            remainingCost -= take * (10 - index);
+        }
+        return shuffle(groups.flatMap((group, index) => shuffle(group).slice(0, counts[index])));
+    }
+
+    function makeCostBoard(size, randomCenter, goal, pool) {
+        const count = size * size - (randomCenter ? 0 : 1);
+        const picked = chooseExactCostItems(pool, count, goal).map(item => ({ ...item }));
+        const centerIndex = Math.floor(size * size / 2);
+        const items = randomCenter
+            ? picked
+            : [...picked.slice(0, centerIndex), { free: true }, ...picked.slice(centerIndex)];
+        const marked = Array(size * size).fill(false);
+        if (!randomCenter) marked[centerIndex] = true;
+        return { items, marked };
+    }
+
+    function prepareBattleCards(settings) {
+        const { size, randomCenter, costMode, unifiedBoard, targetCosts } = settings;
+        const pool = costMode ? settings.costPool || makeCostedPool(availableWeaponRanks) : null;
+        settings.costPool = pool;
+        const create = team => costMode
+            ? makeCostBoard(size, randomCenter, targetCosts[team], pool)
+            : makeBoard(size, randomCenter);
+        const alpha = create("alpha");
+        const bravo = unifiedBoard
+            ? { items: [...alpha.items], marked: [...alpha.marked] }
+            : create("bravo");
+        return { alpha, bravo };
+    }
+
+    function generateCard(settings = readPendingSettings()) {
+        const { mode, size, randomCenter, target, costMode, handicapMode, unifiedBoard, targetCosts } = settings;
+        if (mode === "battle") {
+            const cards = settings.preparedCards || prepareBattleCards(settings);
+            currentMode = "battle";
+            currentCostMode = costMode;
+            currentHandicapMode = handicapMode;
+            currentUnifiedBoard = unifiedBoard;
+            document.body.dataset.mode = "battle";
+            boardSize = size;
+            lines = makeLines(size);
+            targetBingos = target;
+            if (costMode) Object.assign(teamTargetCosts, targetCosts);
+            winner = null;
+            for (const team of ["alpha", "bravo"]) {
+                teamBoards[team] = cards[team];
+                const grid = document.getElementById(`${team}-grid`);
+                grid.style.setProperty("--board-size", size);
+                grid.dataset.size = size;
+            }
+            renderCostPanel(settings.costPool);
+            renderBattle();
+        } else {
+            const card = makeBoard(size, randomCenter);
+            applyCard(card.items, size, card.marked);
+        }
+        setIdStatus("");
+    }
+
+    function renderCostPanel(pool) {
+        const panel = document.getElementById("cost-panel");
+        panel.hidden = !currentCostMode;
+        if (!currentCostMode) return;
+        panel.open = true;
+        activeCostPool = pool;
+        selectedCostWeaponId = null;
+        renderCostTable();
+    }
+
+    function selectCostWeapon(id) {
+        selectedCostWeaponId = selectedCostWeaponId === id ? null : id;
+        renderCostTable(true);
+    }
+
+    function moveCostWeapon(id, change) {
+        const item = activeCostPool?.find(weapon => weapon.id === id);
+        if (!item) return;
+        const nextCost = item.cost + change;
+        if (nextCost < 1 || nextCost > 10) return;
+        item.cost = nextCost;
+        costOverrides.set(id, nextCost);
+        selectedCostWeaponId = id;
+        document.getElementById("cost-id-input").value = "";
+        setCostIdStatus(`${item.name}をコスト${nextCost}へ移動しました。カードへの反映は次の生成時です`);
+        renderCostTable(true);
+    }
+
+    function renderCostTable(keepSelectionVisible = false) {
+        const body = document.getElementById("cost-table-body");
+        body.innerHTML = "";
+        let selectedEntry = null;
+        for (let cost = 10; cost >= 1; cost--) {
+            const row = document.createElement("tr");
+            const heading = document.createElement("th");
+            heading.scope = "row";
+            heading.textContent = `[${cost}]`;
+            const cell = document.createElement("td");
+            const names = document.createElement("div");
+            names.className = "cost-weapons";
+            activeCostPool.filter(item => item.cost === cost).forEach(item => {
+                const entry = document.createElement("div");
+                entry.className = "cost-weapon-entry";
+                const selected = selectedCostWeaponId === item.id;
+                if (selected) {
+                    entry.classList.add("is-selected");
+                    selectedEntry = entry;
+                    const up = document.createElement("button");
+                    up.type = "button";
+                    up.className = "move-cost-button";
+                    up.textContent = "▲";
+                    up.title = "ひとつ上のコストへ移動";
+                    up.setAttribute("aria-label", `${item.name}をコスト${cost + 1}へ移動`);
+                    up.disabled = cost === 10;
+                    up.onclick = () => moveCostWeapon(item.id, 1);
+                    entry.appendChild(up);
+                }
+                const imageButton = document.createElement("button");
+                imageButton.type = "button";
+                imageButton.className = "cost-weapon-image";
+                imageButton.title = `${item.name}（コスト${cost}・順位${item.rank}位）`;
+                imageButton.setAttribute("aria-label", `${item.name}、コスト${cost}。移動ボタンを表示`);
+                imageButton.onclick = () => selectCostWeapon(item.id);
+                const image = document.createElement("img");
+                image.src = item.src;
+                image.alt = item.name;
+                image.loading = "lazy";
+                image.onerror = () => {
+                    const fallback = document.createElement("span");
+                    fallback.className = "fallback-num";
+                    fallback.textContent = item.id;
+                    image.replaceWith(fallback);
+                };
+                imageButton.appendChild(image);
+                entry.appendChild(imageButton);
+                if (selected) {
+                    const down = document.createElement("button");
+                    down.type = "button";
+                    down.className = "move-cost-button";
+                    down.textContent = "▼";
+                    down.title = "ひとつ下のコストへ移動";
+                    down.setAttribute("aria-label", `${item.name}をコスト${cost - 1}へ移動`);
+                    down.disabled = cost === 1;
+                    down.onclick = () => moveCostWeapon(item.id, -1);
+                    entry.appendChild(down);
+                }
+                names.appendChild(entry);
+            });
+            cell.appendChild(names);
+            row.appendChild(heading);
+            row.appendChild(cell);
+            body.appendChild(row);
+        }
+        if (keepSelectionVisible) selectedEntry?.scrollIntoView?.({ block: "nearest" });
+    }
+
+    function setCostIdStatus(message, isError = false) {
+        const status = document.getElementById("cost-id-status");
+        status.textContent = message;
+        status.classList.toggle("is-error", isError);
+    }
+
+    function createCostTableId() {
+        if (!activeCostPool || activeCostPool.length !== TOTAL_IMAGES) {
+            throw new Error("コスト表がありません");
+        }
+        const costs = Array(TOTAL_IMAGES);
+        activeCostPool.forEach(item => { costs[Number(item.id)] = item.cost; });
+        if (costs.filter(() => true).length !== TOTAL_IMAGES ||
+            costs.some(cost => !Number.isInteger(cost) || cost < 1 || cost > 10)) {
+            throw new Error("コスト表の内容が正しくありません");
+        }
+        const bytes = [1];
+        for (let index = 0; index < TOTAL_IMAGES; index += 2) {
+            bytes.push((costs[index] << 4) | (costs[index + 1] || 0));
+        }
+        const crc = cardIdChecksum(bytes);
+        bytes.push(crc >> 8, crc & 255);
+        return "WC1-" + btoa(String.fromCharCode(...bytes))
+            .replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    }
+
+    function readCostTableId(value) {
+        if (!/^WC1-[A-Za-z0-9_-]+$/.test(value) || value.length > 200) {
+            throw new Error("コスト表IDの形式が正しくありません");
+        }
+        let bytes;
+        try {
+            const encoded = value.slice(4).replace(/-/g, "+").replace(/_/g, "/");
+            const binary = atob(encoded.padEnd(Math.ceil(encoded.length / 4) * 4, "="));
+            bytes = Uint8Array.from(binary, character => character.charCodeAt(0));
+            const canonical = btoa(String.fromCharCode(...bytes))
+                .replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+            if (value !== "WC1-" + canonical) throw new Error("Non-canonical cost ID");
+        } catch {
+            throw new Error("コスト表IDの形式が正しくありません");
+        }
+        if (bytes.length !== 1 + Math.ceil(TOTAL_IMAGES / 2) + 2 || bytes[0] !== 1 ||
+            (bytes[bytes.length - 2] << 8 | bytes[bytes.length - 1]) !== cardIdChecksum(bytes.slice(0, -2))) {
+            throw new Error("コスト表IDの内容が正しくありません");
+        }
+        const costs = Array.from({ length: TOTAL_IMAGES }, (_, index) => {
+            const packed = bytes[1 + Math.floor(index / 2)];
+            const cost = index % 2 === 0 ? packed >> 4 : packed & 15;
+            if (cost < 1 || cost > 10) throw new Error("コスト表IDの内容が正しくありません");
+            return cost;
+        });
+        if ((bytes[1 + Math.floor(TOTAL_IMAGES / 2)] & 15) !== 0) {
+            throw new Error("コスト表IDの内容が正しくありません");
+        }
+        return costs;
+    }
+
+    async function copyCostTableId() {
+        let id;
+        try { id = createCostTableId(); }
+        catch (error) { setCostIdStatus(error.message, true); return; }
+        const input = document.getElementById("cost-id-input");
+        input.value = id;
+        input.focus();
+        input.select();
+        try {
+            if (!navigator.clipboard?.writeText) throw new Error("Clipboard API unavailable");
+            await navigator.clipboard.writeText(id);
+            setCostIdStatus("コスト表IDをクリップボードにコピーしました");
+        } catch {
+            let copied = false;
+            try { copied = document.execCommand("copy"); } catch { /* 手動コピーを案内する */ }
+            setCostIdStatus(copied
+                ? "コスト表IDをクリップボードにコピーしました"
+                : "自動コピーできませんでした。選択中のIDをコピーしてください", !copied);
+        }
+    }
+
+    function generateFromCostTableId() {
+        const value = document.getElementById("cost-id-input").value.trim();
+        let costs;
+        try { costs = readCostTableId(value); }
+        catch { setCostIdStatus("コスト表IDが正しくありません。入力内容を確認してください", true); return; }
+        const pool = makeCostedPool(availableWeaponRanks);
+        costOverrides.clear();
+        pool.forEach(item => {
+            item.cost = costs[Number(item.id)];
+            costOverrides.set(item.id, item.cost);
+        });
+        activeCostPool = pool;
+        selectedCostWeaponId = null;
+        renderCostTable();
+        setCostIdStatus("IDのコスト表を生成しました。カードへの反映は次の生成時です");
+    }
+
+    function cardIdChecksum(bytes) {
+        let crc = 0xffff;
+        for (const byte of bytes) {
+            crc ^= byte << 8;
+            for (let bit = 0; bit < 8; bit++) {
+                crc = (crc & 0x8000) ? ((crc << 1) ^ 0x1021) & 0xffff : (crc << 1) & 0xffff;
+            }
+        }
+        return crc;
+    }
+
+    function createCardId() {
         const centerIndex = Math.floor(board.length / 2);
-        if (board[centerIndex].free) opened[centerIndex] = true;
-        render();
+        const bytes = [1, boardSize, board[centerIndex].free ? 1 : 0];
+        board.forEach(item => bytes.push(item.free ? 255 : Number(item.id)));
+        for (let start = 0; start < board.length; start += 8) {
+            let bits = 0;
+            for (let bit = 0; bit < 8 && start + bit < board.length; bit++) {
+                if (opened[start + bit]) bits |= 1 << bit;
+            }
+            bytes.push(bits);
+        }
+        const crc = cardIdChecksum(bytes);
+        bytes.push(crc >> 8, crc & 255);
+        return "DB1-" + btoa(String.fromCharCode(...bytes))
+            .replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    }
+
+    function readCardId(value) {
+        if (!/^DB1-[A-Za-z0-9_-]+$/.test(value) || value.length > 256) {
+            throw new Error("カードIDの形式が正しくありません");
+        }
+        let bytes;
+        try {
+            const encoded = value.slice(4).replace(/-/g, "+").replace(/_/g, "/");
+            const binary = atob(encoded.padEnd(Math.ceil(encoded.length / 4) * 4, "="));
+            bytes = Uint8Array.from(binary, character => character.charCodeAt(0));
+            const canonical = btoa(String.fromCharCode(...bytes))
+                .replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+            if (value !== "DB1-" + canonical) throw new Error("Non-canonical card ID");
+        } catch {
+            throw new Error("カードIDの形式が正しくありません");
+        }
+        const size = bytes[1];
+        const hasFree = bytes[2] === 1;
+        const count = size * size;
+        const bitCount = Math.ceil(count / 8);
+        if (bytes[0] !== 1 || ![3, 5, 7, 9, 11].includes(size) ||
+            (bytes[2] !== 0 && bytes[2] !== 1) || bytes.length !== 3 + count + bitCount + 2) {
+            throw new Error("カードIDの内容が正しくありません");
+        }
+        const savedCrc = (bytes[bytes.length - 2] << 8) | bytes[bytes.length - 1];
+        if (cardIdChecksum(bytes.slice(0, -2)) !== savedCrc) {
+            throw new Error("カードIDの内容が正しくありません");
+        }
+        const centerIndex = Math.floor(count / 2);
+        const imageIds = bytes.slice(3, 3 + count);
+        const usedIds = new Set();
+        const items = Array.from(imageIds, (id, index) => {
+            if (hasFree && index === centerIndex && id === 255) return { free: true };
+            if (id >= TOTAL_IMAGES || usedIds.has(id)) {
+                throw new Error("カードIDの内容が正しくありません");
+            }
+            usedIds.add(id);
+            return itemPool[id];
+        });
+        if (hasFree !== Boolean(items[centerIndex].free)) {
+            throw new Error("カードIDの内容が正しくありません");
+        }
+        const packed = bytes.slice(3 + count, 3 + count + bitCount);
+        const marked = Array.from({ length: count }, (_, index) =>
+            Boolean(packed[Math.floor(index / 8)] & (1 << (index % 8))));
+        if ((hasFree && !marked[centerIndex]) ||
+            Array.from({ length: bitCount * 8 - count }, (_, index) => count + index)
+                .some(index => packed[Math.floor(index / 8)] & (1 << (index % 8)))) {
+            throw new Error("カードIDの内容が正しくありません");
+        }
+        return { size, hasFree, items, marked };
+    }
+
+    async function copyCardId() {
+        const input = document.getElementById("card-id-input");
+        const id = createCardId();
+        input.value = id;
+        input.focus();
+        input.select();
+        try {
+            if (!navigator.clipboard?.writeText) throw new Error("Clipboard API unavailable");
+            await navigator.clipboard.writeText(id);
+            setIdStatus("カードIDをクリップボードにコピーしました");
+        } catch {
+            let copied = false;
+            try { copied = document.execCommand("copy"); } catch { /* 手動コピーを案内する */ }
+            if (copied) {
+                setIdStatus("カードIDをクリップボードにコピーしました");
+            } else {
+                setIdStatus("自動コピーできませんでした。選択中のIDをコピーしてください", true);
+            }
+        }
+    }
+
+    function generateFromId() {
+        const value = document.getElementById("card-id-input").value.trim();
+        if (!value) {
+            setIdStatus("カードIDを入力してください", true);
+            return;
+        }
+        let savedCard;
+        try {
+            savedCard = readCardId(value);
+        } catch {
+            setIdStatus("カードIDが正しくありません。入力内容を確認してください", true);
+            return;
+        }
+        if (!confirmCardReplacement()) return;
+        document.querySelector('input[name="game-mode"][value="normal"]').checked = true;
+        updateModeSettings();
+        document.querySelector(`input[name="board-size"][value="${savedCard.size}"]`).checked = true;
+        document.getElementById("random-center").checked = !savedCard.hasFree;
+        applyCard(savedCard.items, savedCard.size, savedCard.marked);
+        setIdStatus("IDのカードを生成しました");
     }
 
     function toggleCell(index) {
         if (board[index].free) return;
         opened[index] = !opened[index];
         render();
+        setIdStatus("");
     }
 
     function render() {
-        const gridEl = document.getElementById("bingo-grid");
-        gridEl.innerHTML = "";
+        const status = getBoardStatus(opened);
+        document.getElementById("bingo-num").textContent = status.bingoCount;
+        document.getElementById("reach-num").textContent = status.reachCount;
+        renderGrid(document.getElementById("bingo-grid"), board, opened, status, toggleCell);
+    }
 
+    function getBoardStatus(marked) {
         let bingoCount = 0;
         let reachCount = 0;
         const bingoCells = new Set();
         const reachTargetCells = new Set(); // あと1つでビンゴになる空きマス
 
         lines.forEach(line => {
-            const openIndices = line.filter(idx => opened[idx]);
+            const openIndices = line.filter(idx => marked[idx]);
             if (openIndices.length === boardSize) {
                 bingoCount++;
                 line.forEach(idx => bingoCells.add(idx));
             } else if (openIndices.length === boardSize - 1) {
                 reachCount++;
-                const remaining = line.find(idx => !opened[idx]);
+                const remaining = line.find(idx => !marked[idx]);
                 reachTargetCells.add(remaining);
             }
         });
+        return { bingoCount, reachCount, bingoCells, reachTargetCells };
+    }
 
-        document.getElementById("bingo-num").textContent = bingoCount;
-        document.getElementById("reach-num").textContent = reachCount;
-
-        board.forEach((item, idx) => {
+    function renderGrid(gridEl, items, marked, status, onToggle) {
+        gridEl.innerHTML = "";
+        items.forEach((item, idx) => {
             const cell = document.createElement("div");
             cell.className = "bingo-td";
 
-            if (bingoCells.has(idx)) {
+            if (status.bingoCells.has(idx)) {
                 cell.classList.add("is-bingo");
-            } else if (opened[idx]) {
+            } else if (marked[idx]) {
                 cell.classList.add("is-done");
-            } else if (reachTargetCells.has(idx)) {
+            } else if (status.reachTargetCells.has(idx)) {
                 cell.classList.add("is-reach");
             }
 
@@ -430,13 +1801,60 @@
                 label.className = "weapon-name";
                 label.textContent = item.name;
                 cell.appendChild(label);
+
+                if (currentMode === "battle" && currentCostMode) {
+                    const cost = document.createElement("span");
+                    cost.className = "weapon-cost";
+                    cost.textContent = `[${item.cost}]`;
+                    cost.title = `コスト${item.cost}`;
+                    cell.appendChild(cost);
+                }
             }
 
-            cell.onclick = () => toggleCell(idx);
+            cell.onclick = () => onToggle(idx);
             gridEl.appendChild(cell);
         });
     }
 
+    function toggleBattleCell(team, index) {
+        if (winner || teamBoards[team].items[index].free) return;
+        teamBoards[team].marked[index] = !teamBoards[team].marked[index];
+        if (getBoardStatus(teamBoards[team].marked).bingoCount >= targetBingos) winner = team;
+        renderBattle();
+    }
+
+    function renderBattle() {
+        document.getElementById("target-bingos-display").textContent = targetBingos;
+        const view = document.getElementById("battle-view");
+        view.classList.toggle("has-winner", Boolean(winner));
+        const winnerLabel = document.getElementById("battle-winner");
+        winnerLabel.textContent = winner
+            ? `${winner === "alpha" ? "アルファ" : "ブラボー"}チームの勝利！` : "";
+        winnerLabel.classList.toggle("alpha-win", winner === "alpha");
+        winnerLabel.classList.toggle("bravo-win", winner === "bravo");
+        const sharedCost = document.getElementById("shared-cost");
+        sharedCost.hidden = !currentCostMode || currentHandicapMode;
+        if (currentCostMode && !currentHandicapMode) {
+            sharedCost.textContent = `両チームの合計コスト [${teamTargetCosts.alpha}]`;
+        }
+        for (const team of ["alpha", "bravo"]) {
+            const card = teamBoards[team];
+            const status = getBoardStatus(card.marked);
+            document.getElementById(`${team}-bingo-num`).textContent = status.bingoCount;
+            document.getElementById(`${team}-reach-num`).textContent = status.reachCount;
+            const costLabel = document.getElementById(`${team}-cost`);
+            costLabel.hidden = !currentCostMode || !currentHandicapMode;
+            if (currentCostMode && currentHandicapMode) {
+                const total = card.items.reduce((sum, item) => sum + (item.cost || 0), 0);
+                costLabel.textContent = `合計コスト [${total}]`;
+            }
+            document.getElementById(`team-${team}`).classList.toggle("is-winner", winner === team);
+            renderGrid(document.getElementById(`${team}-grid`), card.items, card.marked,
+                status, index => toggleBattleCell(team, index));
+        }
+    }
+
+    updateModeSettings();
     generateCard();
 </script>
 </body>
