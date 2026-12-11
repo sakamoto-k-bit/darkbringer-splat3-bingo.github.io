@@ -337,6 +337,8 @@
         .cost-weapon-entry { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 54px; }
         .cost-weapon-entry.is-selected { border-radius: 8px; background: #dcebd9; }
         .cost-weapon-image { width: 52px; height: 52px; padding: 2px; border: 0; border-radius: 8px; background: transparent; cursor: pointer; }
+        .cost-drag-ghost { position: fixed; z-index: 9999; width: 52px; height: 52px; padding: 0; border: 0; background: transparent; opacity: 0.55; pointer-events: none; }
+        .cost-drag-ghost img { width: 100%; height: 100%; object-fit: contain; }
         .cost-table tr.is-drag-target { background: #dcebd9; outline: 2px solid #6c9872; outline-offset: -2px; }
         .cost-weapon-image:focus-visible, .move-cost-button:focus-visible { outline: 2px solid #42694b; outline-offset: 1px; }
         .move-cost-button { width: 100%; height: 20px; padding: 0; border: 0; background: transparent; color: #294532; font-size: 1rem; line-height: 1; cursor: pointer; }
@@ -1088,6 +1090,8 @@
     let selectedCostWeaponId = null;
     let draggedCostWeaponId = null;
     let dragTargetCostRow = null;
+    let costDragGhost = null;
+    let costDragPlaceholder = null;
     let winner = null;
     const teamBoards = { alpha: null, bravo: null };
 
@@ -1668,17 +1672,33 @@
         dragTargetCostRow?.classList.remove("is-drag-target");
         dragTargetCostRow = null;
         draggedCostWeaponId = null;
+        costDragGhost?.remove();
+        costDragGhost = null;
+        costDragPlaceholder?.remove();
+        costDragPlaceholder = null;
+    }
+
+    function followCostWeaponDrag(event) {
+        if (!costDragGhost || (!event.clientX && !event.clientY)) return;
+        costDragGhost.style.left = `${event.clientX - 26}px`;
+        costDragGhost.style.top = `${event.clientY - 26}px`;
     }
 
     function startCostWeaponDrag(event, id, imageButton) {
+        clearCostDrag();
         draggedCostWeaponId = id;
-        const ghost = imageButton.cloneNode(true);
-        ghost.style.cssText = "position:fixed;left:-100px;top:-100px;width:52px;height:52px;opacity:.55;pointer-events:none;z-index:9999";
-        document.body.appendChild(ghost);
+        costDragGhost = imageButton.cloneNode(true);
+        costDragGhost.className = "cost-drag-ghost";
+        costDragGhost.setAttribute("aria-hidden", "true");
+        costDragGhost.tabIndex = -1;
+        document.body.appendChild(costDragGhost);
+        followCostWeaponDrag(event);
+        costDragPlaceholder = document.createElement("span");
+        costDragPlaceholder.style.cssText = "position:fixed;left:0;top:0;width:1px;height:1px;opacity:0;pointer-events:none";
+        document.body.appendChild(costDragPlaceholder);
         event.dataTransfer.effectAllowed = "move";
         event.dataTransfer.setData("text/plain", id);
-        event.dataTransfer.setDragImage(ghost, 26, 26);
-        setTimeout(() => ghost.remove(), 0);
+        event.dataTransfer.setDragImage(costDragPlaceholder, 0, 0);
     }
 
     function renderCostTable(keepSelectionVisible = false) {
@@ -1747,6 +1767,7 @@
                 imageButton.onclick = () => selectCostWeapon(item.id);
                 imageButton.draggable = true;
                 imageButton.ondragstart = event => startCostWeaponDrag(event, item.id, imageButton);
+                imageButton.ondrag = followCostWeaponDrag;
                 imageButton.ondragend = clearCostDrag;
                 const image = document.createElement("img");
                 image.src = item.src;
@@ -2380,6 +2401,7 @@
     }
 
     document.addEventListener("click", handleCostTableOutsideClick);
+    document.addEventListener("dragover", followCostWeaponDrag);
     updateModeSettings();
     generateCard();
 </script>
