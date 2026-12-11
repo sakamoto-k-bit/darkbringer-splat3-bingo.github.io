@@ -275,13 +275,25 @@
         .battle-winner.alpha-win { color: #8b6815; }
         .battle-winner.bravo-win { color: #5e559e; }
         .cost-panel {
+            position: relative;
             margin: 14px 0 20px;
             padding: 12px 16px;
             border: 2px solid #b9d0b7;
             border-radius: 16px;
             background: #f7faf4;
         }
-        .cost-panel summary { cursor: pointer; font-weight: bold; }
+        .cost-panel summary { padding-right: 90px; cursor: pointer; font-weight: bold; }
+        .cost-expand-control {
+            position: absolute;
+            top: 11px;
+            right: 16px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            cursor: pointer;
+        }
         .cost-id-tools { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
         .cost-id-copy { align-self: flex-start; }
         .cost-id-entry { display: flex; gap: 8px; width: 100%; }
@@ -299,6 +311,7 @@
         .cost-id-status { min-height: 1.3em; margin: 0; font-size: 0.82rem; }
         .cost-id-status.is-error { color: #8a4b3c; }
         .cost-table-wrap { max-height: 360px; overflow: auto; margin-top: 12px; }
+        .cost-table-wrap.is-expanded { max-height: none; overflow: visible; }
         .cost-table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
         .cost-table th, .cost-table td { padding: 8px; border-bottom: 1px solid #d8e5d5; vertical-align: top; }
         .cost-table th { width: 4.5rem; white-space: nowrap; text-align: left; font-size: 1.3rem; }
@@ -335,7 +348,8 @@
             --team-border: #d8ba59;
             --team-ink: #6b571d;
             --td-bg: #fff2bd;
-            --td-reach: #f2df8d;
+            --td-reach: #fff06a;
+            --td-reach-border: #cc9000;
             --td-done: #e5cd71;
             --td-bingo: #d7a448;
         }
@@ -344,7 +358,8 @@
             --team-border: #a69bda;
             --team-ink: #514b8d;
             --td-bg: #e8e5fa;
-            --td-reach: #ccc8ed;
+            --td-reach: #bdd8ff;
+            --td-reach-border: #6978dc;
             --td-done: #aaa4d8;
             --td-bingo: #8580c6;
         }
@@ -371,26 +386,22 @@
         }
         .team-member-fields {
             display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 10px;
-        }
-        .team-member-fields label {
-            display: flex;
-            flex-direction: column;
-            gap: 4px;
-            min-width: 0;
-            color: var(--team-ink);
-            font-size: 0.82rem;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 8px;
         }
         .team-member-fields input {
             width: 100%;
             min-width: 0;
-            padding: 8px 10px;
+            padding: 6px 8px;
             border: 2px solid var(--team-border);
             border-radius: 9px;
             background: #fff;
             color: #28352e;
             font: inherit;
+            font-size: 0.9rem;
+        }
+        @media screen and (max-width: 420px) {
+            .team-member-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
         }
         .team-member-fields input:focus-visible {
             outline: 2px solid var(--team-ink);
@@ -454,7 +465,9 @@
             font-weight: bold;
             text-align: center;
         }
-        .battle-view.has-winner .bingo-td { cursor: default; }
+        .battle-generate { margin: 18px 0; }
+        .battle-card-id-tools { width: min(100%, 640px); margin: 0 auto 22px; text-align: center; }
+        .battle-card-id-tools .id-controls { width: 100%; margin-top: 10px; }
         @media screen and (max-width: 860px) {
             .battle-boards { grid-template-columns: 1fr; justify-items: center; }
             .battle-team { width: 100%; max-width: 640px; }
@@ -515,6 +528,9 @@
         /* リーチ状態のマス（次に開ければビンゴになる空きマスを黄色く光らせる） */
         .bingo-td.is-reach {
             background-color: var(--td-reach);
+        }
+        .battle-team .bingo-td.is-reach {
+            box-shadow: inset 0 0 0 3px var(--td-reach-border);
         }
 
         /* 穴あけ済み状態 */
@@ -664,7 +680,7 @@
             <input type="number" id="target-bingos-input" min="1" max="12" step="1" value="2">
         </div>
         <div class="setting-row">
-            <label for="strength-tolerance">チームの平均強さの差の許容値</label>
+            <label for="strength-tolerance">チームの平均推定XP差の許容値</label>
             <input type="number" id="strength-tolerance" min="0" step="1" value="300" inputmode="numeric">
         </div>
         <div class="cost-setting-group">
@@ -701,7 +717,7 @@
         <input type="checkbox" id="random-center">
         真ん中ランダム
     </label>
-    <p class="settings-note">カード設定とコストモードは「カードを生成する」で反映されます。強さの許容値は「強さ均等ランダム」で使用します。</p>
+    <p class="settings-note">カード設定とコストモードは「カードを生成する」で反映されます。推定XPの許容値は「推定XP均等ランダム」で使用します。</p>
     <p class="settings-error" id="settings-error" role="alert"></p>
     <button class="c-button" type="button" onclick="generateCardFromSidebar()">カードを生成する</button>
 </dialog>
@@ -722,6 +738,7 @@
 <section class="battle-view battle-only" id="battle-view" aria-label="バトルモード">
     <details class="cost-panel" id="cost-panel" open hidden>
         <summary>武器コスト表（10〜1）</summary>
+        <label class="cost-expand-control"><input type="checkbox" id="cost-expand" onchange="toggleCostExpansion()">全展開</label>
         <div class="cost-id-tools">
             <button class="c-button sub cost-id-copy" type="button" onclick="copyCostTableId()">コスト表をコピー</button>
             <div class="cost-id-entry">
@@ -730,7 +747,7 @@
             </div>
             <p class="cost-id-status" id="cost-id-status" role="status" aria-live="polite"></p>
         </div>
-        <div class="cost-table-wrap"><table class="cost-table"><tbody id="cost-table-body"></tbody></table></div>
+        <div class="cost-table-wrap" id="cost-table-wrap"><table class="cost-table"><tbody id="cost-table-body"></tbody></table></div>
     </details>
     <p class="battle-target">先に <span id="target-bingos-display">2</span> ビンゴしたチームの勝利</p>
     <p class="shared-cost" id="shared-cost" hidden></p>
@@ -744,11 +761,11 @@
             <fieldset class="team-members">
                 <legend>チームメンバー</legend>
                 <div class="team-member-fields">
-                    <label>メンバー1<input type="text" id="alpha-member-1" name="alpha-member-1" maxlength="40" autocomplete="off"></label>
-                    <label>メンバー2<input type="text" id="alpha-member-2" name="alpha-member-2" maxlength="40" autocomplete="off"></label>
-                    <label>メンバー3<input type="text" id="alpha-member-3" name="alpha-member-3" maxlength="40" autocomplete="off"></label>
-                    <label>メンバー4<input type="text" id="alpha-member-4" name="alpha-member-4" maxlength="40" autocomplete="off"></label>
-                    <label>メンバー5<input type="text" id="alpha-member-5" name="alpha-member-5" maxlength="40" autocomplete="off"></label>
+                    <input type="text" id="alpha-member-1" name="alpha-member-1" aria-label="アルファチーム メンバー1" maxlength="10" autocomplete="off">
+                    <input type="text" id="alpha-member-2" name="alpha-member-2" aria-label="アルファチーム メンバー2" maxlength="10" autocomplete="off">
+                    <input type="text" id="alpha-member-3" name="alpha-member-3" aria-label="アルファチーム メンバー3" maxlength="10" autocomplete="off">
+                    <input type="text" id="alpha-member-4" name="alpha-member-4" aria-label="アルファチーム メンバー4" maxlength="10" autocomplete="off">
+                    <input type="text" id="alpha-member-5" name="alpha-member-5" aria-label="アルファチーム メンバー5" maxlength="10" autocomplete="off">
                 </div>
             </fieldset>
         </section>
@@ -760,40 +777,51 @@
             <fieldset class="team-members">
                 <legend>チームメンバー</legend>
                 <div class="team-member-fields">
-                    <label>メンバー1<input type="text" id="bravo-member-1" name="bravo-member-1" maxlength="40" autocomplete="off"></label>
-                    <label>メンバー2<input type="text" id="bravo-member-2" name="bravo-member-2" maxlength="40" autocomplete="off"></label>
-                    <label>メンバー3<input type="text" id="bravo-member-3" name="bravo-member-3" maxlength="40" autocomplete="off"></label>
-                    <label>メンバー4<input type="text" id="bravo-member-4" name="bravo-member-4" maxlength="40" autocomplete="off"></label>
-                    <label>メンバー5<input type="text" id="bravo-member-5" name="bravo-member-5" maxlength="40" autocomplete="off"></label>
+                    <input type="text" id="bravo-member-1" name="bravo-member-1" aria-label="ブラボーチーム メンバー1" maxlength="10" autocomplete="off">
+                    <input type="text" id="bravo-member-2" name="bravo-member-2" aria-label="ブラボーチーム メンバー2" maxlength="10" autocomplete="off">
+                    <input type="text" id="bravo-member-3" name="bravo-member-3" aria-label="ブラボーチーム メンバー3" maxlength="10" autocomplete="off">
+                    <input type="text" id="bravo-member-4" name="bravo-member-4" aria-label="ブラボーチーム メンバー4" maxlength="10" autocomplete="off">
+                    <input type="text" id="bravo-member-5" name="bravo-member-5" aria-label="ブラボーチーム メンバー5" maxlength="10" autocomplete="off">
                 </div>
             </fieldset>
         </section>
     </div>
+    <div class="controls battle-generate">
+        <button class="c-button" type="button" onclick="requestGenerateCard()">カードを生成する</button>
+        <button class="c-button sub" type="button" onclick="copyBattleCardId()">カードIDを作成してコピー</button>
+    </div>
+    <div class="battle-card-id-tools">
+        <div class="id-controls">
+            <input type="text" id="battle-card-id-input" aria-label="バトルカードID" placeholder="バトルカードIDを入力または貼り付け" maxlength="12000" autocomplete="off" spellcheck="false" oninput="setBattleIdStatus('')">
+            <button class="c-button sub" type="button" onclick="generateBattleFromId()">IDのカードを生成</button>
+        </div>
+        <p class="id-status" id="battle-id-status" role="status" aria-live="polite"></p>
+    </div>
     <section class="team-random-tool" aria-labelledby="team-random-title">
         <h2 id="team-random-title">チームランダムツール</h2>
-        <p>10人の名前と強さを入力してください。強さが空欄の場合は0として扱います。強さ均等ランダムは両チームの平均強さの差で判定します。</p>
+        <p>参加者の名前と推定XPを入力してください。空欄の名前は対象外、推定XPの空欄は0として扱います。推定XP均等ランダムは両チームの平均推定XPの差で判定します。</p>
         <div class="team-random-list">
-            <div class="team-random-row"><span>1</span><label>名前<input type="text" id="player-name-1" maxlength="40" autocomplete="off"></label><label>強さ<input type="text" id="player-strength-1" inputmode="numeric" pattern="[0-9]*" oninput="keepStrengthDigits(this)"></label></div>
-            <div class="team-random-row"><span>2</span><label>名前<input type="text" id="player-name-2" maxlength="40" autocomplete="off"></label><label>強さ<input type="text" id="player-strength-2" inputmode="numeric" pattern="[0-9]*" oninput="keepStrengthDigits(this)"></label></div>
-            <div class="team-random-row"><span>3</span><label>名前<input type="text" id="player-name-3" maxlength="40" autocomplete="off"></label><label>強さ<input type="text" id="player-strength-3" inputmode="numeric" pattern="[0-9]*" oninput="keepStrengthDigits(this)"></label></div>
-            <div class="team-random-row"><span>4</span><label>名前<input type="text" id="player-name-4" maxlength="40" autocomplete="off"></label><label>強さ<input type="text" id="player-strength-4" inputmode="numeric" pattern="[0-9]*" oninput="keepStrengthDigits(this)"></label></div>
-            <div class="team-random-row"><span>5</span><label>名前<input type="text" id="player-name-5" maxlength="40" autocomplete="off"></label><label>強さ<input type="text" id="player-strength-5" inputmode="numeric" pattern="[0-9]*" oninput="keepStrengthDigits(this)"></label></div>
-            <div class="team-random-row"><span>6</span><label>名前<input type="text" id="player-name-6" maxlength="40" autocomplete="off"></label><label>強さ<input type="text" id="player-strength-6" inputmode="numeric" pattern="[0-9]*" oninput="keepStrengthDigits(this)"></label></div>
-            <div class="team-random-row"><span>7</span><label>名前<input type="text" id="player-name-7" maxlength="40" autocomplete="off"></label><label>強さ<input type="text" id="player-strength-7" inputmode="numeric" pattern="[0-9]*" oninput="keepStrengthDigits(this)"></label></div>
-            <div class="team-random-row"><span>8</span><label>名前<input type="text" id="player-name-8" maxlength="40" autocomplete="off"></label><label>強さ<input type="text" id="player-strength-8" inputmode="numeric" pattern="[0-9]*" oninput="keepStrengthDigits(this)"></label></div>
-            <div class="team-random-row"><span>9</span><label>名前<input type="text" id="player-name-9" maxlength="40" autocomplete="off"></label><label>強さ<input type="text" id="player-strength-9" inputmode="numeric" pattern="[0-9]*" oninput="keepStrengthDigits(this)"></label></div>
-            <div class="team-random-row"><span>10</span><label>名前<input type="text" id="player-name-10" maxlength="40" autocomplete="off"></label><label>強さ<input type="text" id="player-strength-10" inputmode="numeric" pattern="[0-9]*" oninput="keepStrengthDigits(this)"></label></div>
+            <div class="team-random-row"><span>1</span><label>名前<input type="text" id="player-name-1" maxlength="10" autocomplete="off"></label><label>推定XP<input type="text" id="player-strength-1" inputmode="numeric" pattern="[0-9]*" oninput="keepStrengthDigits(this)"></label></div>
+            <div class="team-random-row"><span>2</span><label>名前<input type="text" id="player-name-2" maxlength="10" autocomplete="off"></label><label>推定XP<input type="text" id="player-strength-2" inputmode="numeric" pattern="[0-9]*" oninput="keepStrengthDigits(this)"></label></div>
+            <div class="team-random-row"><span>3</span><label>名前<input type="text" id="player-name-3" maxlength="10" autocomplete="off"></label><label>推定XP<input type="text" id="player-strength-3" inputmode="numeric" pattern="[0-9]*" oninput="keepStrengthDigits(this)"></label></div>
+            <div class="team-random-row"><span>4</span><label>名前<input type="text" id="player-name-4" maxlength="10" autocomplete="off"></label><label>推定XP<input type="text" id="player-strength-4" inputmode="numeric" pattern="[0-9]*" oninput="keepStrengthDigits(this)"></label></div>
+            <div class="team-random-row"><span>5</span><label>名前<input type="text" id="player-name-5" maxlength="10" autocomplete="off"></label><label>推定XP<input type="text" id="player-strength-5" inputmode="numeric" pattern="[0-9]*" oninput="keepStrengthDigits(this)"></label></div>
+            <div class="team-random-row"><span>6</span><label>名前<input type="text" id="player-name-6" maxlength="10" autocomplete="off"></label><label>推定XP<input type="text" id="player-strength-6" inputmode="numeric" pattern="[0-9]*" oninput="keepStrengthDigits(this)"></label></div>
+            <div class="team-random-row"><span>7</span><label>名前<input type="text" id="player-name-7" maxlength="10" autocomplete="off"></label><label>推定XP<input type="text" id="player-strength-7" inputmode="numeric" pattern="[0-9]*" oninput="keepStrengthDigits(this)"></label></div>
+            <div class="team-random-row"><span>8</span><label>名前<input type="text" id="player-name-8" maxlength="10" autocomplete="off"></label><label>推定XP<input type="text" id="player-strength-8" inputmode="numeric" pattern="[0-9]*" oninput="keepStrengthDigits(this)"></label></div>
+            <div class="team-random-row"><span>9</span><label>名前<input type="text" id="player-name-9" maxlength="10" autocomplete="off"></label><label>推定XP<input type="text" id="player-strength-9" inputmode="numeric" pattern="[0-9]*" oninput="keepStrengthDigits(this)"></label></div>
+            <div class="team-random-row"><span>10</span><label>名前<input type="text" id="player-name-10" maxlength="10" autocomplete="off"></label><label>推定XP<input type="text" id="player-strength-10" inputmode="numeric" pattern="[0-9]*" oninput="keepStrengthDigits(this)"></label></div>
         </div>
         <div class="team-random-actions">
             <button class="c-button" type="button" onclick="assignRandomTeams(false)">完全ランダム</button>
-            <button class="c-button sub" type="button" onclick="assignRandomTeams(true)">強さ均等ランダム</button>
+            <button class="c-button sub" type="button" onclick="assignRandomTeams(true)">推定XP均等ランダム</button>
         </div>
         <p class="team-random-status" id="team-random-status" role="status" aria-live="polite"></p>
     </section>
 </section>
 
 <div class="controls">
-    <button class="c-button" onclick="requestGenerateCard()">カードを生成する</button>
+    <button class="c-button normal-only" onclick="requestGenerateCard()">カードを生成する</button>
     <button class="c-button sub normal-only" onclick="copyCardId()">カードIDを作成してコピー</button>
 </div>
 <div class="id-controls normal-only">
@@ -1014,6 +1042,10 @@
     let currentHandicapMode = false;
     let currentUnifiedBoard = false;
     const costOverrides = new Map();
+    const DEFAULT_COST_TABLE_ID = "WC1-AaU6dHeVVSNKV3hmGXQ3EzIiVmMoSmVTI1NVQzRDdXEUNEkxY1kmp0Z6QoeUZ0OXY1dHh3d1hWhEh2dmVUYShnYzIyJFeBaWUyh3OYczQHQj";
+    readCostTableId(DEFAULT_COST_TABLE_ID).forEach((cost, index) => {
+        costOverrides.set(String(index).padStart(3, "0"), cost);
+    });
     let activeCostPool = null;
     let selectedCostWeaponId = null;
     let winner = null;
@@ -1054,38 +1086,46 @@
     }
 
     function readTeamPlayers() {
-        return Array.from({ length: 10 }, (_, index) => {
+        const players = Array.from({ length: 10 }, (_, index) => {
             const number = index + 1;
             const name = document.getElementById(`player-name-${number}`).value.trim();
             const rawStrength = document.getElementById(`player-strength-${number}`).value.trim();
-            if (!name) throw new Error(`${number}人目の名前を入力してください`);
+            if (!name) return null;
             if (rawStrength && !/^[0-9]+$/.test(rawStrength)) {
-                throw new Error(`${number}人目の強さは数字で入力してください`);
+                throw new Error(`${number}人目の推定XPは数字で入力してください`);
             }
             return { name, strength: rawStrength ? BigInt(rawStrength) : 0n };
-        });
+        }).filter(Boolean);
+        if (players.length < 2) throw new Error("チーム分けには名前を2人以上入力してください");
+        return players;
     }
 
     function readStrengthTolerance() {
         const value = document.getElementById("strength-tolerance").value.trim();
         if (!/^[0-9]+$/.test(value)) {
-            throw new Error("設定の強さ許容値は0以上の整数で入力してください");
+            throw new Error("設定の推定XP許容値は0以上の整数で入力してください");
         }
         return BigInt(value);
     }
 
     function makeBalancedTeams(players, tolerance) {
         const total = players.reduce((sum, player) => sum + player.strength, 0n);
+        const alphaSize = Math.ceil(players.length / 2);
+        const bravoSize = players.length - alphaSize;
+        const averageDivisor = BigInt(alphaSize * bravoSize);
         const withinTolerance = [];
         let closest = [];
         let smallestDifference = null;
-        for (let mask = 0; mask < 1 << 10; mask++) {
+        for (let mask = 0; mask < 1 << players.length; mask++) {
             const alphaIndices = players.flatMap((_, index) => mask & (1 << index) ? [index] : []);
-            if (alphaIndices.length !== 5) continue;
+            if (alphaIndices.length !== alphaSize) continue;
             const alphaTotal = alphaIndices.reduce((sum, index) => sum + players[index].strength, 0n);
-            const difference = alphaTotal * 2n > total
-                ? alphaTotal * 2n - total : total - alphaTotal * 2n;
-            if (difference <= tolerance * 5n) withinTolerance.push(mask);
+            const bravoTotal = total - alphaTotal;
+            const alphaScaled = alphaTotal * BigInt(bravoSize);
+            const bravoScaled = bravoTotal * BigInt(alphaSize);
+            const difference = alphaScaled > bravoScaled
+                ? alphaScaled - bravoScaled : bravoScaled - alphaScaled;
+            if (difference <= tolerance * averageDivisor) withinTolerance.push(mask);
             if (smallestDifference === null || difference < smallestDifference) {
                 smallestDifference = difference;
                 closest = [mask];
@@ -1101,9 +1141,11 @@
         return { alpha, bravo, usedFallback };
     }
 
-    function formatTeamAverage(total) {
-        const whole = total / 5n;
-        const decimal = (total % 5n) * 2n;
+    function formatTeamAverage(total, count) {
+        const divisor = BigInt(count);
+        const roundedHundredths = (total * 100n + divisor / 2n) / divisor;
+        const whole = roundedHundredths / 100n;
+        const decimal = String(roundedHundredths % 100n).padStart(2, "0").replace(/0+$/, "");
         return decimal ? `${whole}.${decimal}` : String(whole);
     }
 
@@ -1112,24 +1154,29 @@
         let teams;
         try {
             players = readTeamPlayers();
-            teams = balanceStrength
-                ? makeBalancedTeams(players, readStrengthTolerance())
-                : { alpha: shuffle(players).slice(0, 5), bravo: null, usedFallback: false };
-            if (!balanceStrength) teams.bravo = shuffle(players.filter(player => !teams.alpha.includes(player)));
+            if (balanceStrength) {
+                teams = makeBalancedTeams(players, readStrengthTolerance());
+            } else {
+                const shuffled = shuffle(players);
+                const alphaSize = Math.ceil(players.length / 2);
+                teams = { alpha: shuffled.slice(0, alphaSize), bravo: shuffled.slice(alphaSize), usedFallback: false };
+            }
         } catch (error) {
             setTeamRandomStatus(error.message, true);
             return;
         }
         for (const team of ["alpha", "bravo"]) {
-            teams[team].forEach((player, index) => {
-                document.getElementById(`${team}-member-${index + 1}`).value = player.name;
-            });
+            for (let index = 0; index < 5; index++) {
+                document.getElementById(`${team}-member-${index + 1}`).value = teams[team][index]?.name.slice(0, 10) ?? "";
+            }
         }
         const alphaTotal = teams.alpha.reduce((sum, player) => sum + player.strength, 0n);
         const bravoTotal = teams.bravo.reduce((sum, player) => sum + player.strength, 0n);
-        const difference = alphaTotal > bravoTotal ? alphaTotal - bravoTotal : bravoTotal - alphaTotal;
+        const alphaScaled = alphaTotal * BigInt(teams.bravo.length);
+        const bravoScaled = bravoTotal * BigInt(teams.alpha.length);
+        const difference = alphaScaled > bravoScaled ? alphaScaled - bravoScaled : bravoScaled - alphaScaled;
         const prefix = teams.usedFallback ? "許容値内に分けられないため、平均差が最小の組み合わせを選びました。" : "チームを分けました。";
-        setTeamRandomStatus(`${prefix} アルファ平均 ${formatTeamAverage(alphaTotal)}、ブラボー平均 ${formatTeamAverage(bravoTotal)}（差 ${formatTeamAverage(difference)}）`);
+        setTeamRandomStatus(`${prefix} アルファ平均推定XP ${formatTeamAverage(alphaTotal, teams.alpha.length)}、ブラボー平均推定XP ${formatTeamAverage(bravoTotal, teams.bravo.length)}（差 ${formatTeamAverage(difference, teams.alpha.length * teams.bravo.length)}）`);
     }
 
     function openSettings() {
@@ -1423,6 +1470,17 @@
         if (!currentCostMode) return;
         panel.open = true;
         activeCostPool = pool;
+        selectedCostWeaponId = null;
+        renderCostTable();
+    }
+
+    function toggleCostExpansion() {
+        const expanded = document.getElementById("cost-expand").checked;
+        document.getElementById("cost-table-wrap").classList.toggle("is-expanded", expanded);
+    }
+
+    function handleCostTableOutsideClick(event) {
+        if (!selectedCostWeaponId || event.target.closest?.(".cost-weapon-entry")) return;
         selectedCostWeaponId = null;
         renderCostTable();
     }
@@ -1731,6 +1789,198 @@
         setIdStatus("IDのカードを生成しました");
     }
 
+    function setBattleIdStatus(message, isError = false) {
+        const status = document.getElementById("battle-id-status");
+        status.textContent = message;
+        status.classList.toggle("is-error", isError);
+    }
+
+    function createBattleCardId() {
+        const packTeam = team => ({
+            ids: teamBoards[team].items.map(item => item.free ? 255 : Number(item.id)),
+            marks: teamBoards[team].marked.map(marked => marked ? 1 : 0),
+            costs: currentCostMode ? teamBoards[team].items.map(item => item.free ? 0 : item.cost) : null,
+            names: Array.from({ length: 5 }, (_, index) =>
+                document.getElementById(`${team}-member-${index + 1}`).value.slice(0, 10))
+        });
+        const data = {
+            v: 2, s: boardSize, t: targetBingos,
+            c: currentCostMode ? 1 : 0,
+            h: currentHandicapMode ? 1 : 0,
+            u: currentUnifiedBoard ? 1 : 0,
+            g: [teamTargetCosts.alpha, teamTargetCosts.bravo],
+            w: winner === "alpha" ? 1 : winner === "bravo" ? 2 : 0,
+            n: document.getElementById("toggle-name").checked ? 1 : 0,
+            q: currentCostMode ? createCostTableId() : null,
+            a: packTeam("alpha"), b: packTeam("bravo")
+        };
+        const bytes = Array.from(new TextEncoder().encode(JSON.stringify(data)));
+        const crc = cardIdChecksum(bytes);
+        bytes.push(crc >> 8, crc & 255);
+        return "DB2-" + btoa(String.fromCharCode(...bytes))
+            .replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    }
+
+    function readBattleCardId(value) {
+        if (!/^DB2-[A-Za-z0-9_-]+$/.test(value) || value.length > 12000) {
+            throw new Error("バトルカードIDの形式が正しくありません");
+        }
+        let bytes;
+        try {
+            const encoded = value.slice(4).replace(/-/g, "+").replace(/_/g, "/");
+            const binary = atob(encoded.padEnd(Math.ceil(encoded.length / 4) * 4, "="));
+            bytes = Uint8Array.from(binary, character => character.charCodeAt(0));
+            const canonical = btoa(String.fromCharCode(...bytes))
+                .replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+            if (value !== "DB2-" + canonical) throw new Error("Non-canonical battle ID");
+        } catch {
+            throw new Error("バトルカードIDの形式が正しくありません");
+        }
+        if (bytes.length < 3 ||
+            (bytes[bytes.length - 2] << 8 | bytes[bytes.length - 1]) !== cardIdChecksum(bytes.slice(0, -2))) {
+            throw new Error("バトルカードIDの内容が正しくありません");
+        }
+        let data;
+        try {
+            data = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes.slice(0, -2)));
+        } catch {
+            throw new Error("バトルカードIDの内容が正しくありません");
+        }
+        const flag = value => value === 0 || value === 1;
+        const validCost = value => Number.isSafeInteger(value) && value > 0;
+        if (!data || data.v !== 2 || ![3, 5, 7, 9, 11].includes(data.s) ||
+            !Number.isInteger(data.t) || data.t < 1 || data.t > 2 * data.s + 2 ||
+            !flag(data.c) || !flag(data.h) || !flag(data.u) || !flag(data.n) ||
+            (data.h && !data.c) || ![0, 1, 2].includes(data.w) ||
+            !Array.isArray(data.g) || data.g.length !== 2 || !data.g.every(validCost) ||
+            (data.c && (typeof data.q !== "string" || !readCostTableId(data.q))) ||
+            (!data.c && data.q !== null) ||
+            (data.c && data.h && data.u && data.g[0] !== data.g[1])) {
+            throw new Error("バトルカードIDの内容が正しくありません");
+        }
+        const count = data.s * data.s;
+        const center = Math.floor(count / 2);
+        for (const team of [data.a, data.b]) {
+            if (!team || !Array.isArray(team.ids) || team.ids.length !== count ||
+                !Array.isArray(team.marks) || team.marks.length !== count ||
+                !team.marks.every(flag) || !Array.isArray(team.names) || team.names.length !== 5 ||
+                !team.names.every(name => typeof name === "string" && name.length <= 40) ||
+                (data.c && (!Array.isArray(team.costs) || team.costs.length !== count)) ||
+                (!data.c && team.costs !== null)) {
+                throw new Error("バトルカードIDの内容が正しくありません");
+            }
+            const used = new Set();
+            team.ids.forEach((id, index) => {
+                if (id === 255 && index === center) {
+                    if (team.marks[index] !== 1 || (data.c && team.costs[index] !== 0)) {
+                        throw new Error("バトルカードIDの内容が正しくありません");
+                    }
+                } else if (!Number.isInteger(id) || id < 0 || id >= TOTAL_IMAGES || used.has(id) ||
+                    (data.c && (!Number.isInteger(team.costs[index]) || team.costs[index] < 1 || team.costs[index] > 10))) {
+                    throw new Error("バトルカードIDの内容が正しくありません");
+                } else {
+                    used.add(id);
+                }
+            });
+            if (data.c && team.costs.reduce((sum, cost) => sum + cost, 0) !==
+                data.g[team === data.a ? 0 : 1]) {
+                throw new Error("バトルカードIDの内容が正しくありません");
+            }
+        }
+        if ((data.a.ids[center] === 255) !== (data.b.ids[center] === 255) ||
+            (data.u && (data.a.ids.some((id, index) => id !== data.b.ids[index]) ||
+                (data.c && data.a.costs.some((cost, index) => cost !== data.b.costs[index]))))) {
+            throw new Error("バトルカードIDの内容が正しくありません");
+        }
+        const lines = makeLines(data.s);
+        const bingoCount = team => lines.filter(line => line.every(index => team.marks[index] === 1)).length;
+        const qualifies = [bingoCount(data.a) >= data.t, bingoCount(data.b) >= data.t];
+        if ((data.w === 0 && qualifies.some(Boolean)) ||
+            (data.w > 0 && !qualifies[data.w - 1])) {
+            throw new Error("バトルカードIDの内容が正しくありません");
+        }
+        return data;
+    }
+
+    async function copyBattleCardId() {
+        let id;
+        try { id = createBattleCardId(); }
+        catch (error) { setBattleIdStatus(error.message, true); return; }
+        const input = document.getElementById("battle-card-id-input");
+        input.value = id;
+        input.focus();
+        input.select();
+        try {
+            if (!navigator.clipboard?.writeText) throw new Error("Clipboard API unavailable");
+            await navigator.clipboard.writeText(id);
+            setBattleIdStatus("バトルカードIDをクリップボードにコピーしました");
+        } catch {
+            let copied = false;
+            try { copied = document.execCommand("copy"); } catch { /* 手動コピーを案内する */ }
+            setBattleIdStatus(copied
+                ? "バトルカードIDをクリップボードにコピーしました"
+                : "自動コピーできませんでした。選択中のIDをコピーしてください", !copied);
+        }
+    }
+
+    function generateBattleFromId() {
+        const value = document.getElementById("battle-card-id-input").value.trim();
+        let saved;
+        try { saved = readBattleCardId(value); }
+        catch { setBattleIdStatus("バトルカードIDが正しくありません。入力内容を確認してください", true); return; }
+        if (!confirmCardReplacement()) return;
+        const unpack = team => ({
+            items: team.ids.map((id, index) => id === 255 ? { free: true }
+                : saved.c ? { ...itemPool[id], cost: team.costs[index] } : itemPool[id]),
+            marked: team.marks.map(Boolean)
+        });
+        const restoredCards = { alpha: unpack(saved.a), bravo: unpack(saved.b) };
+        let costPool = null;
+        if (saved.c) {
+            const costs = readCostTableId(saved.q);
+            costOverrides.clear();
+            costs.forEach((cost, index) => costOverrides.set(String(index).padStart(3, "0"), cost));
+            costPool = makeCostedPool(availableWeaponRanks);
+        }
+        document.querySelector('input[name="game-mode"][value="battle"]').checked = true;
+        document.querySelector(`input[name="board-size"][value="${saved.s}"]`).checked = true;
+        document.getElementById("target-bingos-input").value = saved.t;
+        document.getElementById("random-center").checked = saved.a.ids[Math.floor(saved.s * saved.s / 2)] !== 255;
+        document.getElementById("cost-mode").checked = Boolean(saved.c);
+        document.getElementById("handicap-mode").checked = Boolean(saved.h);
+        document.getElementById("unified-board").checked = Boolean(saved.u);
+        document.getElementById("target-cost-input").value = saved.g[0];
+        document.getElementById("alpha-target-cost").value = saved.g[0];
+        document.getElementById("bravo-target-cost").value = saved.g[1];
+        document.getElementById("toggle-name").checked = Boolean(saved.n);
+        updateModeSettings();
+        currentMode = "battle";
+        currentCostMode = Boolean(saved.c);
+        currentHandicapMode = Boolean(saved.h);
+        currentUnifiedBoard = Boolean(saved.u);
+        document.body.dataset.mode = "battle";
+        boardSize = saved.s;
+        lines = makeLines(boardSize);
+        targetBingos = saved.t;
+        teamTargetCosts.alpha = saved.g[0];
+        teamTargetCosts.bravo = saved.g[1];
+        winner = saved.w === 1 ? "alpha" : saved.w === 2 ? "bravo" : null;
+        for (const team of ["alpha", "bravo"]) {
+            teamBoards[team] = restoredCards[team];
+            const grid = document.getElementById(`${team}-grid`);
+            grid.style.setProperty("--board-size", boardSize);
+            grid.dataset.size = boardSize;
+            const names = saved[team === "alpha" ? "a" : "b"].names;
+            names.forEach((name, index) => {
+                document.getElementById(`${team}-member-${index + 1}`).value = name.slice(0, 10);
+            });
+        }
+        renderCostPanel(costPool);
+        toggleNameDisplay();
+        renderBattle();
+        setBattleIdStatus("IDのバトルカードを生成しました");
+    }
+
     function toggleCell(index) {
         if (board[index].free) return;
         opened[index] = !opened[index];
@@ -1817,9 +2067,15 @@
     }
 
     function toggleBattleCell(team, index) {
-        if (winner || teamBoards[team].items[index].free) return;
+        if (teamBoards[team].items[index].free) return;
         teamBoards[team].marked[index] = !teamBoards[team].marked[index];
-        if (getBoardStatus(teamBoards[team].marked).bingoCount >= targetBingos) winner = team;
+        const qualifying = {
+            alpha: getBoardStatus(teamBoards.alpha.marked).bingoCount >= targetBingos,
+            bravo: getBoardStatus(teamBoards.bravo.marked).bingoCount >= targetBingos
+        };
+        if (winner && !qualifying[winner]) winner = null;
+        if (!winner) winner = qualifying[team] ? team
+            : qualifying[team === "alpha" ? "bravo" : "alpha"] ? (team === "alpha" ? "bravo" : "alpha") : null;
         renderBattle();
     }
 
@@ -1854,6 +2110,7 @@
         }
     }
 
+    document.addEventListener("click", handleCostTableOutsideClick);
     updateModeSettings();
     generateCard();
 </script>
