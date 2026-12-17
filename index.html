@@ -448,6 +448,8 @@
         }
         .team-random-row > span { padding-bottom: 9px; font-weight: bold; text-align: center; }
         .team-random-row label { min-width: 0; font-size: 0.8rem; }
+        .team-strength-field { min-width: 0; }
+        .team-strength-field label { display: block; }
         .team-random-row input {
             display: block;
             width: 100%;
@@ -464,6 +466,14 @@
             outline: 2px solid var(--main-color);
             outline-offset: 2px;
         }
+        .team-strength-input { display: flex; margin-top: 4px; }
+        .team-strength-input input { flex: 1; margin-top: 0; border-radius: 9px 0 0 9px; border-right: 0; }
+        .team-strength-buttons { display: flex; flex: none; flex-direction: column; width: 28px; }
+        .team-strength-buttons button { flex: 1; padding: 0; border: 2px solid #b9d0b7; background: #e7f0e5; color: #294532; font-size: 0.7rem; line-height: 1; cursor: pointer; }
+        .team-strength-buttons button:first-child { border-radius: 0 9px 0 0; }
+        .team-strength-buttons button:last-child { border-top: 0; border-radius: 0 0 9px 0; }
+        .team-strength-buttons button:hover { background: #d3e6d0; }
+        .team-strength-buttons button:focus-visible { outline: 2px solid var(--main-color); outline-offset: 2px; }
         .team-random-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
         .team-random-status { min-height: 1.5em; margin: 12px 0 0; font-size: 0.85rem; }
         .team-random-status.is-error { color: #8a4b3c; }
@@ -835,16 +845,16 @@
         <h2 id="team-random-title">チームランダムツール</h2>
         <p>参加者の名前と推定XPを入力してください。空欄の名前は対象外、推定XPの空欄は0として扱います。推定XP均等ランダムは両チームの平均推定XPの差で判定します。</p>
         <div class="team-random-list">
-            <div class="team-random-row"><span>1</span><label>名前<input type="text" id="player-name-1" maxlength="10" autocomplete="off"></label><label>推定XP<input type="text" id="player-strength-1" inputmode="numeric" pattern="[0-9]*" oninput="keepStrengthDigits(this)"></label></div>
-            <div class="team-random-row"><span>2</span><label>名前<input type="text" id="player-name-2" maxlength="10" autocomplete="off"></label><label>推定XP<input type="text" id="player-strength-2" inputmode="numeric" pattern="[0-9]*" oninput="keepStrengthDigits(this)"></label></div>
-            <div class="team-random-row"><span>3</span><label>名前<input type="text" id="player-name-3" maxlength="10" autocomplete="off"></label><label>推定XP<input type="text" id="player-strength-3" inputmode="numeric" pattern="[0-9]*" oninput="keepStrengthDigits(this)"></label></div>
-            <div class="team-random-row"><span>4</span><label>名前<input type="text" id="player-name-4" maxlength="10" autocomplete="off"></label><label>推定XP<input type="text" id="player-strength-4" inputmode="numeric" pattern="[0-9]*" oninput="keepStrengthDigits(this)"></label></div>
-            <div class="team-random-row"><span>5</span><label>名前<input type="text" id="player-name-5" maxlength="10" autocomplete="off"></label><label>推定XP<input type="text" id="player-strength-5" inputmode="numeric" pattern="[0-9]*" oninput="keepStrengthDigits(this)"></label></div>
-            <div class="team-random-row"><span>6</span><label>名前<input type="text" id="player-name-6" maxlength="10" autocomplete="off"></label><label>推定XP<input type="text" id="player-strength-6" inputmode="numeric" pattern="[0-9]*" oninput="keepStrengthDigits(this)"></label></div>
-            <div class="team-random-row"><span>7</span><label>名前<input type="text" id="player-name-7" maxlength="10" autocomplete="off"></label><label>推定XP<input type="text" id="player-strength-7" inputmode="numeric" pattern="[0-9]*" oninput="keepStrengthDigits(this)"></label></div>
-            <div class="team-random-row"><span>8</span><label>名前<input type="text" id="player-name-8" maxlength="10" autocomplete="off"></label><label>推定XP<input type="text" id="player-strength-8" inputmode="numeric" pattern="[0-9]*" oninput="keepStrengthDigits(this)"></label></div>
-            <div class="team-random-row"><span>9</span><label>名前<input type="text" id="player-name-9" maxlength="10" autocomplete="off"></label><label>推定XP<input type="text" id="player-strength-9" inputmode="numeric" pattern="[0-9]*" oninput="keepStrengthDigits(this)"></label></div>
-            <div class="team-random-row"><span>10</span><label>名前<input type="text" id="player-name-10" maxlength="10" autocomplete="off"></label><label>推定XP<input type="text" id="player-strength-10" inputmode="numeric" pattern="[0-9]*" oninput="keepStrengthDigits(this)"></label></div>
+            <div class="team-random-row"><span>1</span><label>名前<input type="text" id="player-name-1" maxlength="10" autocomplete="off"></label><div class="team-strength-field"><label for="player-strength-1">推定XP</label><div class="team-strength-input"><input type="text" id="player-strength-1" inputmode="numeric" pattern="[0-9]*" oninput="keepStrengthDigits(this)"><div class="team-strength-buttons"><button type="button" aria-label="1人目の推定XPを100増やす" onclick="adjustPlayerStrength(1, 100)">▲</button><button type="button" aria-label="1人目の推定XPを100減らす" onclick="adjustPlayerStrength(1, -100)">▼</button></div></div></div></div>
+            <div class="team-random-row"><span>2</span><label>名前<input type="text" id="player-name-2" maxlength="10" autocomplete="off"></label><div class="team-strength-field"><label for="player-strength-2">推定XP</label><div class="team-strength-input"><input type="text" id="player-strength-2" inputmode="numeric" pattern="[0-9]*" oninput="keepStrengthDigits(this)"><div class="team-strength-buttons"><button type="button" aria-label="2人目の推定XPを100増やす" onclick="adjustPlayerStrength(2, 100)">▲</button><button type="button" aria-label="2人目の推定XPを100減らす" onclick="adjustPlayerStrength(2, -100)">▼</button></div></div></div></div>
+            <div class="team-random-row"><span>3</span><label>名前<input type="text" id="player-name-3" maxlength="10" autocomplete="off"></label><div class="team-strength-field"><label for="player-strength-3">推定XP</label><div class="team-strength-input"><input type="text" id="player-strength-3" inputmode="numeric" pattern="[0-9]*" oninput="keepStrengthDigits(this)"><div class="team-strength-buttons"><button type="button" aria-label="3人目の推定XPを100増やす" onclick="adjustPlayerStrength(3, 100)">▲</button><button type="button" aria-label="3人目の推定XPを100減らす" onclick="adjustPlayerStrength(3, -100)">▼</button></div></div></div></div>
+            <div class="team-random-row"><span>4</span><label>名前<input type="text" id="player-name-4" maxlength="10" autocomplete="off"></label><div class="team-strength-field"><label for="player-strength-4">推定XP</label><div class="team-strength-input"><input type="text" id="player-strength-4" inputmode="numeric" pattern="[0-9]*" oninput="keepStrengthDigits(this)"><div class="team-strength-buttons"><button type="button" aria-label="4人目の推定XPを100増やす" onclick="adjustPlayerStrength(4, 100)">▲</button><button type="button" aria-label="4人目の推定XPを100減らす" onclick="adjustPlayerStrength(4, -100)">▼</button></div></div></div></div>
+            <div class="team-random-row"><span>5</span><label>名前<input type="text" id="player-name-5" maxlength="10" autocomplete="off"></label><div class="team-strength-field"><label for="player-strength-5">推定XP</label><div class="team-strength-input"><input type="text" id="player-strength-5" inputmode="numeric" pattern="[0-9]*" oninput="keepStrengthDigits(this)"><div class="team-strength-buttons"><button type="button" aria-label="5人目の推定XPを100増やす" onclick="adjustPlayerStrength(5, 100)">▲</button><button type="button" aria-label="5人目の推定XPを100減らす" onclick="adjustPlayerStrength(5, -100)">▼</button></div></div></div></div>
+            <div class="team-random-row"><span>6</span><label>名前<input type="text" id="player-name-6" maxlength="10" autocomplete="off"></label><div class="team-strength-field"><label for="player-strength-6">推定XP</label><div class="team-strength-input"><input type="text" id="player-strength-6" inputmode="numeric" pattern="[0-9]*" oninput="keepStrengthDigits(this)"><div class="team-strength-buttons"><button type="button" aria-label="6人目の推定XPを100増やす" onclick="adjustPlayerStrength(6, 100)">▲</button><button type="button" aria-label="6人目の推定XPを100減らす" onclick="adjustPlayerStrength(6, -100)">▼</button></div></div></div></div>
+            <div class="team-random-row"><span>7</span><label>名前<input type="text" id="player-name-7" maxlength="10" autocomplete="off"></label><div class="team-strength-field"><label for="player-strength-7">推定XP</label><div class="team-strength-input"><input type="text" id="player-strength-7" inputmode="numeric" pattern="[0-9]*" oninput="keepStrengthDigits(this)"><div class="team-strength-buttons"><button type="button" aria-label="7人目の推定XPを100増やす" onclick="adjustPlayerStrength(7, 100)">▲</button><button type="button" aria-label="7人目の推定XPを100減らす" onclick="adjustPlayerStrength(7, -100)">▼</button></div></div></div></div>
+            <div class="team-random-row"><span>8</span><label>名前<input type="text" id="player-name-8" maxlength="10" autocomplete="off"></label><div class="team-strength-field"><label for="player-strength-8">推定XP</label><div class="team-strength-input"><input type="text" id="player-strength-8" inputmode="numeric" pattern="[0-9]*" oninput="keepStrengthDigits(this)"><div class="team-strength-buttons"><button type="button" aria-label="8人目の推定XPを100増やす" onclick="adjustPlayerStrength(8, 100)">▲</button><button type="button" aria-label="8人目の推定XPを100減らす" onclick="adjustPlayerStrength(8, -100)">▼</button></div></div></div></div>
+            <div class="team-random-row"><span>9</span><label>名前<input type="text" id="player-name-9" maxlength="10" autocomplete="off"></label><div class="team-strength-field"><label for="player-strength-9">推定XP</label><div class="team-strength-input"><input type="text" id="player-strength-9" inputmode="numeric" pattern="[0-9]*" oninput="keepStrengthDigits(this)"><div class="team-strength-buttons"><button type="button" aria-label="9人目の推定XPを100増やす" onclick="adjustPlayerStrength(9, 100)">▲</button><button type="button" aria-label="9人目の推定XPを100減らす" onclick="adjustPlayerStrength(9, -100)">▼</button></div></div></div></div>
+            <div class="team-random-row"><span>10</span><label>名前<input type="text" id="player-name-10" maxlength="10" autocomplete="off"></label><div class="team-strength-field"><label for="player-strength-10">推定XP</label><div class="team-strength-input"><input type="text" id="player-strength-10" inputmode="numeric" pattern="[0-9]*" oninput="keepStrengthDigits(this)"><div class="team-strength-buttons"><button type="button" aria-label="10人目の推定XPを100増やす" onclick="adjustPlayerStrength(10, 100)">▲</button><button type="button" aria-label="10人目の推定XPを100減らす" onclick="adjustPlayerStrength(10, -100)">▼</button></div></div></div></div>
         </div>
         <div class="team-random-actions">
             <button class="c-button" type="button" onclick="assignRandomTeams(false)">完全ランダム</button>
@@ -1123,6 +1133,13 @@
             .replace(/[^0-9]/g, "");
     }
 
+    function adjustPlayerStrength(number, change) {
+        const input = document.getElementById(`player-strength-${number}`);
+        keepStrengthDigits(input);
+        const next = (input.value ? BigInt(input.value) : 0n) + BigInt(change);
+        input.value = String(next < 0n ? 0n : next);
+    }
+
     function setTeamRandomStatus(message, isError = false) {
         const status = document.getElementById("team-random-status");
         status.textContent = message;
@@ -1296,6 +1313,10 @@
         const input = document.getElementById("target-bingos-input");
         input.max = 2 * size + 2;
         if (Number(input.value) > Number(input.max)) input.value = input.max;
+        const targetCost = String(size * size * 6);
+        for (const id of ["target-cost-input", "alpha-target-cost", "bravo-target-cost"]) {
+            document.getElementById(id).value = targetCost;
+        }
         updateCostBounds();
     }
 
