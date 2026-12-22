@@ -284,11 +284,17 @@
             border-radius: 16px;
             background: #f7faf4;
         }
-        .cost-panel summary { padding-right: 90px; cursor: pointer; font-weight: bold; }
+        .cost-panel > summary { cursor: pointer; font-weight: bold; }
+        .cost-toolbar { display: flex; justify-content: flex-end; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+        .cost-toolbar > details { position: relative; }
+        .cost-toolbar > details > summary { padding: 5px 9px; border-radius: 8px; background: #e7f0e5; font-size: 0.82rem; cursor: pointer; }
+        .cost-tool-panel { position: absolute; top: 100%; right: 0; z-index: 5; width: min(300px, 84vw); padding: 12px; border: 1px solid #b9d0b7; border-radius: 10px; background: #fff; box-shadow: 0 5px 16px #29453233; }
+        .cost-tool-panel fieldset { display: flex; flex-wrap: wrap; gap: 7px; margin: 0 0 10px; padding: 0; border: 0; }
+        .cost-tool-panel legend { margin-bottom: 5px; font-weight: bold; font-size: 0.8rem; }
+        .cost-tool-panel label { display: inline-flex; align-items: center; gap: 3px; font-size: 0.8rem; cursor: pointer; }
+        .cost-tool-panel input[type="number"] { width: 4.5rem; padding: 4px; border: 1px solid #b9d0b7; border-radius: 5px; }
+        .cost-range-inputs { display: flex; align-items: center; gap: 6px; }
         .cost-expand-control {
-            position: absolute;
-            top: 11px;
-            right: 16px;
             display: flex;
             align-items: center;
             gap: 5px;
@@ -336,6 +342,9 @@
         .cost-weapons .fallback-num { display: flex; align-items: center; justify-content: center; }
         .cost-weapon-entry { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 54px; }
         .cost-weapon-entry.is-selected { border-radius: 8px; background: #dcebd9; }
+        .cost-weapon-entry.is-filtered { opacity: 0.3; filter: grayscale(1); }
+        .cost-weapon-entry.is-drag-before { box-shadow: -3px 0 #4b8959; }
+        .cost-weapon-entry.is-drag-after { box-shadow: 3px 0 #4b8959; }
         .cost-weapon-image { width: 52px; height: 52px; padding: 2px; border: 0; border-radius: 8px; background: transparent; cursor: pointer; }
         .cost-drag-ghost { position: fixed; z-index: 9999; width: 52px; height: 52px; padding: 0; border: 0; background: transparent; opacity: 0.55; pointer-events: none; }
         .cost-drag-ghost img { width: 100%; height: 100%; object-fit: contain; }
@@ -772,11 +781,28 @@
 <section class="battle-view battle-only" id="battle-view" aria-label="バトルモード">
     <details class="cost-panel" id="cost-panel" open hidden>
         <summary>武器コスト表（OUT・10〜1）</summary>
-        <label class="cost-expand-control"><input type="checkbox" id="cost-expand" onchange="toggleCostExpansion()">全展開</label>
+        <div class="cost-toolbar">
+            <details id="cost-sort-tools" ontoggle="handleCostToolToggle('cost-sort-tools')"><summary>並べ替え</summary><div class="cost-tool-panel">
+                <fieldset><legend>並べ替え条件</legend>
+                    <label><input type="radio" name="cost-sort" value="manual" checked onchange="renderCostTable()">手動順</label>
+                    <label><input type="radio" name="cost-sort" value="type" onchange="renderCostTable()">武器種類順</label>
+                    <label><input type="radio" name="cost-sort" value="range" onchange="renderCostTable()">射程順</label>
+                    <label><input type="radio" name="cost-sort" value="name" onchange="renderCostTable()">名前順</label>
+                    <label><input type="radio" name="cost-sort" value="hits" onchange="renderCostTable()">確定数順</label>
+                </fieldset>
+                <fieldset><legend>順序</legend><label><input type="radio" name="cost-sort-direction" value="asc" checked onchange="renderCostTable()">昇順</label><label><input type="radio" name="cost-sort-direction" value="desc" onchange="renderCostTable()">降順</label></fieldset>
+            </div></details>
+            <details id="cost-filter-tools" ontoggle="handleCostToolToggle('cost-filter-tools')"><summary>絞り込み</summary><div class="cost-tool-panel">
+                <fieldset id="cost-type-filters"><legend>武器種類</legend></fieldset>
+                <fieldset><legend>射程</legend><div class="cost-range-inputs"><label>最低 <input type="number" id="cost-range-min" value="1.5" step="0.1" oninput="renderCostTable()"></label><span>〜</span><label>最長 <input type="number" id="cost-range-max" value="6.2" step="0.1" oninput="renderCostTable()"></label></div></fieldset>
+                <fieldset id="cost-hits-filters"><legend>確定数</legend></fieldset>
+            </div></details>
+            <label class="cost-expand-control"><input type="checkbox" id="cost-expand" onchange="toggleCostExpansion()">全展開</label>
+        </div>
         <div class="cost-id-tools">
             <button class="c-button sub cost-id-copy" type="button" onclick="copyCostTableId()">コスト表をコピー</button>
             <div class="cost-id-entry">
-                <input type="text" id="cost-id-input" aria-label="コスト表ID" placeholder="コスト表IDを入力または貼り付け" maxlength="200" autocomplete="off" spellcheck="false" oninput="setCostIdStatus('')">
+                <input type="text" id="cost-id-input" aria-label="コスト表ID" placeholder="コスト表IDを入力または貼り付け" maxlength="400" autocomplete="off" spellcheck="false" oninput="setCostIdStatus('')">
                 <button class="c-button sub" type="button" onclick="generateFromCostTableId()">IDのコスト表を生成</button>
             </div>
             <p class="cost-id-status" id="cost-id-status" role="status" aria-live="polite"></p>
@@ -1034,12 +1060,17 @@
         "LACT-450MILK"
     ];
     const fallbackWeaponRanks = Object.freeze([3,22,56,7,20,77,94,77,11,77,94,33,77,110,110,1,135,8,37,77,66,66,135,50,42,94,135,110,135,56,110,94,110,110,135,56,8,110,72,19,135,4,94,94,94,110,66,110,77,110,39,51,51,94,66,94,135,72,25,45,42,135,135,72,77,135,135,12,110,135,77,45,51,2,77,72,14,28,94,77,110,10,110,77,37,16,5,110,110,77,94,56,24,72,66,45,77,41,94,77,6,110,56,34,45,135,110,94,77,39,77,110,94,51,12,17,28,51,31,135,77,135,135,110,56,66,15,56,94,110,110,56,110,110,42,110,35,35,135,17,27,22,56,135,135,31,45,110,135,25,28,21,94,135,56]);
+    const weaponTypes = ["シューター","ローラー","フデ","チャージャー","ブラスター","スロッシャー","スピナー","マニューバー","シェルター","ワイパー","ストリンガー"];
+    const weaponStats = [[2.6,3,0],[2.3,4,0],[2.3,5,0],[2.5,4,0],[3.6,2,0],[4.6,4,0],[2.6,3,0],[2.6,3,0],[2.5,4,0],[2.5,4,0],[2.5,4,0],[1.7,3,0],[1.7,3,0],[2.3,5,0],[2.3,5,0],[2.7,2,0],[2.5,4,0],[3.5,3,0],[3.5,3,0],[3.5,3,0],[2.3,4,0],[3.8,3,0],[3.8,3,0],[2.7,2,0],[3.6,2,0],[3.6,2,0],[4.6,4,0],[4.6,4,0],[3.3,5,0],[3.3,5,0],[3.5,3,0],[3.5,3,0],[3.5,3,0],[3.2,4,0],[3.2,4,0],[3.2,4,0],[3.2,1,1],[2.7,1,1],[3.2,1,1],[2.7,1,1],[2.7,1,1],[4.8,1,1],[4.1,1,1],[4.8,1,1],[4.8,1,1],[4.1,1,1],[3.9,1,1],[3.9,1,1],[3.9,1,1],[1.5,4,2],[1.5,4,2],[1.9,3,2],[1.9,3,2],[1.9,3,2],[2.5,2,2],[2.5,2,2],[2.5,2,2],[5.2,1,3],[6.2,1,3],[3.8,1,3],[6.2,1,3],[4.35,1,3],[4.35,1,3],[4.3,2,3],[4.3,2,3],[5.2,1,3],[5.2,1,3],[5.75,2,3],[5.75,2,3],[3.8,1,3],[3.4,1,4],[2.3,1,4],[3.7,1,4],[2.7,1,4],[2.7,2,4],[4.2,2,4],[4.2,2,4],[4.2,2,4],[2.7,2,4],[3.7,2,4],[3.4,1,4],[2.7,1,4],[2.7,1,4],[3.3,1,4],[3.3,1,4],[2.3,1,4],[3.1,2,5],[3.1,2,5],[2.4,2,5],[3.3,2,5],[5.4,4,5],[5.4,4,5],[2.4,2,5],[2.4,2,5],[3.3,3,5],[3.3,3,5],[3.3,3,5],[3.3,2,5],[4.7,2,5],[4.7,2,5],[4.2,4,6],[5.0,3,6],[3.0,4,6],[3.6,4,6],[4.7,4,6],[4.7,4,6],[3.5,4,6],[3.5,4,6],[5.0,3,6],[5.0,3,6],[3.0,4,6],[3.0,4,6],[3.6,4,6],[4.2,4,6],[2.5,4,7],[2.0,3,7],[3.4,4,7],[3.4,2,7],[2.8,4,7],[3.4,4,7],[3.4,4,7],[3.4,2,7],[4.1,4,7],[4.1,4,7],[2.5,4,7],[2.5,4,7],[2.0,3,7],[2.0,3,7],[2.8,4,7],[2.5,2,8],[3.1,1,8],[2.6,3,8],[2.6,3,8],[2.6,3,8],[3.0,2,8],[3.0,2,8],[2.5,2,8],[3.1,1,8],[3.1,1,8],[3.7,1,9],[4.5,1,9],[3.3,1,9],[3.3,1,9],[3.7,1,9],[3.7,1,9],[4.5,1,9],[4.5,1,9],[5.8,1,10],[3.6,1,10],[5.8,1,10],[5.8,1,10],[5.3,1,10],[5.3,1,10],[3.6,1,10],[3.6,1,10]];
     const TOTAL_IMAGES = weaponNames.length;
     const itemPool = Array.from({ length: TOTAL_IMAGES }, (_, i) => {
         const num = String(i).padStart(3, "0");
         return {
             id: num,
             name: weaponNames[i],
+            range: weaponStats[i][0],
+            hits: weaponStats[i][1],
+            weaponType: weaponTypes[weaponStats[i][2]],
             src: `images/RandNum_${num}.png`
         };
     });
@@ -1047,6 +1078,21 @@
 
     function parseWeaponRanks(text) {
         const rows = text.trim().split(/\r?\n/);
+        if (rows[0].startsWith("ID ")) {
+            if (rows.length !== TOTAL_IMAGES + 1) throw new Error("武器データの件数が正しくありません");
+            const updated = Array(TOTAL_IMAGES);
+            for (const row of rows.slice(1)) {
+                const match = row.match(/^(\d{3}) (\d+(?:\.\d+)?) ([1-5]) (\S+) (.+)$/);
+                if (!match) throw new Error("武器データの形式が正しくありません");
+                const id = Number(match[1]);
+                if (id >= TOTAL_IMAGES || updated[id] || match[5] !== weaponNames[id] ||
+                    !weaponTypes.includes(match[4])) throw new Error("武器データの内容が正しくありません");
+                updated[id] = { range: Number(match[2]), hits: Number(match[3]), weaponType: match[4] };
+            }
+            if (updated.filter(Boolean).length !== TOTAL_IMAGES) throw new Error("武器データが不足しています");
+            updated.forEach((value, id) => Object.assign(itemPool[id], value));
+            return fallbackWeaponRanks;
+        }
         if (rows.length !== TOTAL_IMAGES) throw new Error("武器順位データの件数が正しくありません");
         const ranks = Array(TOTAL_IMAGES);
         for (const row of rows) {
@@ -1102,6 +1148,7 @@
     let dragTargetCostRow = null;
     let costDragGhost = null;
     let costDragPlaceholder = null;
+    const costManualOrders = Object.fromEntries(COST_RULES.map(rule => [rule, null]));
     let winner = null;
     const teamBoards = { alpha: null, bravo: null };
 
@@ -1614,6 +1661,8 @@
 
     function resetSelectedCostTableToOne() {
         for (const item of itemPool) costOverrides.set(item.id, 1);
+        costManualOrders[selectedCostRule] = null;
+        document.querySelector('input[name="cost-sort"][value="manual"]').checked = true;
         activeCostPool = makeCostedPool(availableWeaponRanks);
         selectedCostWeaponId = null;
         document.getElementById("cost-id-input").value = "";
@@ -1630,10 +1679,94 @@
         document.getElementById("cost-table-wrap").classList.toggle("is-expanded", expanded);
     }
 
+    function initializeCostFilters() {
+        for (const [containerId, values, prefix] of [
+            ["cost-type-filters", weaponTypes, "cost-filter-type-"],
+            ["cost-hits-filters", [1, 2, 3, 4, 5], "cost-filter-hits-"]
+        ]) {
+            const container = document.getElementById(containerId);
+            for (const value of values) {
+                const label = document.createElement("label");
+                const input = document.createElement("input");
+                input.type = "checkbox";
+                input.id = prefix + value;
+                input.onchange = () => renderCostTable();
+                label.appendChild(input);
+                label.appendChild(document.createTextNode(String(value)));
+                container.appendChild(label);
+            }
+        }
+    }
+
+    function costRowOrder(cost) {
+        let orders = costManualOrders[selectedCostRule];
+        if (!orders) {
+            orders = new Map();
+            for (let value = 0; value <= 10; value++) {
+                const items = activeCostPool.filter(item => item.cost === value);
+                if (value === 1) items.sort((a, b) => Number(a.id) - Number(b.id));
+                orders.set(value, items.map(item => item.id));
+            }
+            costManualOrders[selectedCostRule] = orders;
+        }
+        return orders.get(cost);
+    }
+
+    function restoreCostOrder(rule, costs, order) {
+        if (!order) { costManualOrders[rule] = null; return; }
+        const rows = new Map(Array.from({ length: 11 }, (_, cost) => [cost, []]));
+        for (const id of order) rows.get(costs[id]).push(String(id).padStart(3, "0"));
+        costManualOrders[rule] = rows;
+        document.querySelector('input[name="cost-sort"][value="manual"]').checked = true;
+    }
+
+    function visibleCostRowItems(cost) {
+        const items = activeCostPool.filter(item => item.cost === cost);
+        const sort = document.querySelector('input[name="cost-sort"]:checked').value;
+        const direction = document.querySelector('input[name="cost-sort-direction"]:checked').value === "desc" ? -1 : 1;
+        const order = costRowOrder(cost);
+        if (sort === "manual") return items.sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
+        const compare = (a, b) => sort === "type" ? weaponTypes.indexOf(a.weaponType) - weaponTypes.indexOf(b.weaponType)
+            : sort === "range" ? a.range - b.range
+            : sort === "hits" ? a.hits - b.hits : a.name.localeCompare(b.name, "ja");
+        return items.sort((a, b) => direction * compare(a, b) || Number(a.id) - Number(b.id));
+    }
+
+    function isCostWeaponFiltered(item) {
+        const types = weaponTypes.filter(type => document.getElementById(`cost-filter-type-${type}`).checked);
+        const hits = [1, 2, 3, 4, 5].filter(value => document.getElementById(`cost-filter-hits-${value}`).checked);
+        const minimumText = document.getElementById("cost-range-min").value.trim();
+        const maximumText = document.getElementById("cost-range-max").value.trim();
+        const minimum = minimumText ? Number(minimumText) : -Infinity;
+        const maximum = maximumText ? Number(maximumText) : Infinity;
+        return (types.length && !types.includes(item.weaponType)) ||
+            (hits.length && !hits.includes(item.hits)) ||
+            (Number.isFinite(minimum) && item.range < minimum) ||
+            (Number.isFinite(maximum) && item.range > maximum);
+    }
+
+    function activateManualCostOrder() {
+        if (document.querySelector('input[name="cost-sort"]:checked').value === "manual") return;
+        const orders = costManualOrders[selectedCostRule];
+        for (let cost = 0; cost <= 10; cost++) orders.set(cost, visibleCostRowItems(cost).map(item => item.id));
+        document.querySelector('input[name="cost-sort"][value="manual"]').checked = true;
+    }
+
     function handleCostTableOutsideClick(event) {
         if (!selectedCostWeaponId || event.target.closest?.(".cost-weapon-entry")) return;
         selectedCostWeaponId = null;
         renderCostTable();
+    }
+
+    function handleCostToolToggle(openedId) {
+        if (!document.getElementById(openedId).open) return;
+        const otherId = openedId === "cost-sort-tools" ? "cost-filter-tools" : "cost-sort-tools";
+        document.getElementById(otherId).open = false;
+    }
+
+    function handleCostToolOutsideClick(event) {
+        if (!event.target.closest?.("#cost-sort-tools")) document.getElementById("cost-sort-tools").open = false;
+        if (!event.target.closest?.("#cost-filter-tools")) document.getElementById("cost-filter-tools").open = false;
     }
 
     function selectCostWeapon(id) {
@@ -1650,10 +1783,12 @@
         moveCostWeaponTo(id, nextCost);
     }
 
-    function moveCostWeaponTo(id, nextCost) {
+    function moveCostWeaponTo(id, nextCost, relativeId = null, insertBefore = true) {
         const item = activeCostPool?.find(weapon => weapon.id === id);
-        if (!item || !Number.isInteger(nextCost) || nextCost === item.cost) return;
+        if (!item || !Number.isInteger(nextCost) || (nextCost === item.cost && !relativeId)) return;
         if (nextCost < 0 || nextCost > 10) return;
+        if (relativeId === id) return;
+        const oldCost = item.cost;
         if (nextCost === 0) {
             const size = Number(document.querySelector('input[name="board-size"]:checked').value);
             const randomCenter = document.getElementById("random-center").checked;
@@ -1680,12 +1815,19 @@
                 }
             }
         }
+        if (relativeId) activateManualCostOrder();
+        const sourceOrder = costRowOrder(item.cost);
+        sourceOrder.splice(sourceOrder.indexOf(id), 1);
+        const targetOrder = costRowOrder(nextCost);
+        const targetIndex = relativeId ? targetOrder.indexOf(relativeId) : -1;
+        targetOrder.splice(targetIndex < 0 ? targetOrder.length : targetIndex + (insertBefore ? 0 : 1), 0, id);
         item.cost = nextCost;
         costOverrides.set(id, nextCost);
         updateCostBounds();
         selectedCostWeaponId = id;
         document.getElementById("cost-id-input").value = "";
-        setCostIdStatus(`${item.name}を${nextCost === 0 ? "OUT" : `コスト${nextCost}`}へ移動しました。カードへの反映は次の生成時です`);
+        setCostIdStatus(nextCost === oldCost && relativeId
+            ? `${item.name}を並べ替えました` : `${item.name}を${nextCost === 0 ? "OUT" : `コスト${nextCost}`}へ移動しました。カードへの反映は次の生成時です`);
         renderCostTable(true);
     }
 
@@ -1749,8 +1891,12 @@
                 if (!draggedCostWeaponId) return;
                 event.preventDefault();
                 const id = draggedCostWeaponId;
+                const target = event.target?.closest?.(".cost-weapon-entry");
+                const relativeId = target?.dataset.weaponId ?? null;
+                const bounds = target?.getBoundingClientRect?.();
+                const insertBefore = !bounds || event.clientX < bounds.left + bounds.width / 2;
                 clearCostDrag();
-                moveCostWeaponTo(id, cost);
+                moveCostWeaponTo(id, cost, relativeId, insertBefore);
             };
             const heading = document.createElement("th");
             heading.scope = "row";
@@ -1761,11 +1907,12 @@
             const cell = document.createElement("td");
             const names = document.createElement("div");
             names.className = "cost-weapons";
-            const rowItems = activeCostPool.filter(item => item.cost === cost);
-            if (cost === 1) rowItems.sort((left, right) => Number(left.id) - Number(right.id));
+            const rowItems = visibleCostRowItems(cost);
             rowItems.forEach(item => {
                 const entry = document.createElement("div");
                 entry.className = "cost-weapon-entry";
+                entry.dataset.weaponId = item.id;
+                entry.classList.toggle("is-filtered", Boolean(isCostWeaponFiltered(item)));
                 const selected = selectedCostWeaponId === item.id;
                 if (selected) {
                     entry.classList.add("is-selected");
@@ -1783,7 +1930,7 @@
                 const imageButton = document.createElement("button");
                 imageButton.type = "button";
                 imageButton.className = "cost-weapon-image";
-                imageButton.title = `${item.name}（${costLabel}・順位${item.rank}位）`;
+                imageButton.title = `${item.name}｜射程: ${item.range}｜確定数: ${item.hits}｜武器種類: ${item.weaponType}`;
                 imageButton.setAttribute("aria-label", `${item.name}、${costLabel}。移動ボタンを表示`);
                 imageButton.onclick = () => selectCostWeapon(item.id);
                 imageButton.draggable = true;
@@ -1839,22 +1986,25 @@
             costs.some(cost => !Number.isInteger(cost) || cost < 0 || cost > 10)) {
             throw new Error("コスト表の内容が正しくありません");
         }
-        const bytes = [2, COST_RULES.indexOf(selectedCostRule)];
+        const bytes = [3, COST_RULES.indexOf(selectedCostRule)];
         for (let index = 0; index < TOTAL_IMAGES; index += 2) {
             bytes.push((costs[index] << 4) | (costs[index + 1] || 0));
         }
+        for (const cost of [0, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1]) {
+            bytes.push(...visibleCostRowItems(cost).map(item => Number(item.id)));
+        }
         const crc = cardIdChecksum(bytes);
         bytes.push(crc >> 8, crc & 255);
-        return "WC2-" + btoa(String.fromCharCode(...bytes))
+        return "WC3-" + btoa(String.fromCharCode(...bytes))
             .replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
     }
 
     function parseCostTableId(value) {
-        if (!/^WC[12]-[A-Za-z0-9_-]+$/.test(value) || value.length > 200) {
+        if (!/^WC[123]-[A-Za-z0-9_-]+$/.test(value) || value.length > 400) {
             throw new Error("コスト表IDの形式が正しくありません");
         }
         const version = Number(value[2]);
-        const offset = version === 2 ? 2 : 1;
+        const offset = version === 1 ? 1 : 2;
         let bytes;
         try {
             const encoded = value.slice(4).replace(/-/g, "+").replace(/_/g, "/");
@@ -1866,8 +2016,8 @@
         } catch {
             throw new Error("コスト表IDの形式が正しくありません");
         }
-        if (bytes.length !== offset + Math.ceil(TOTAL_IMAGES / 2) + 2 || bytes[0] !== version ||
-            (version === 2 && bytes[1] >= COST_RULES.length) ||
+        if (bytes.length !== offset + Math.ceil(TOTAL_IMAGES / 2) + (version === 3 ? TOTAL_IMAGES : 0) + 2 || bytes[0] !== version ||
+            (version !== 1 && bytes[1] >= COST_RULES.length) ||
             (bytes[bytes.length - 2] << 8 | bytes[bytes.length - 1]) !== cardIdChecksum(bytes.slice(0, -2))) {
             throw new Error("コスト表IDの内容が正しくありません");
         }
@@ -1880,7 +2030,11 @@
         if ((bytes[offset + Math.floor(TOTAL_IMAGES / 2)] & 15) !== 0) {
             throw new Error("コスト表IDの内容が正しくありません");
         }
-        return { rule: version === 2 ? COST_RULES[bytes[1]] : null, costs };
+        const order = version === 3
+            ? Array.from(bytes.slice(offset + Math.ceil(TOTAL_IMAGES / 2), -2)) : null;
+        if (order && (order.length !== TOTAL_IMAGES || new Set(order).size !== TOTAL_IMAGES ||
+            order.some(id => id >= TOTAL_IMAGES))) throw new Error("コスト表IDの並び順が正しくありません");
+        return { rule: version === 1 ? null : COST_RULES[bytes[1]], costs, order };
     }
 
     function readCostTableId(value) {
@@ -1942,6 +2096,7 @@
         }
         const targetOverrides = costTables[targetRule];
         targetOverrides.clear();
+        restoreCostOrder(targetRule, costs, saved.order);
         pool.forEach(item => {
             targetOverrides.set(item.id, item.cost);
         });
@@ -2239,6 +2394,7 @@
         let costPool = null;
         if (saved.c) {
             costOverrides.clear();
+            restoreCostOrder(selectedCostRule, savedTable.costs, savedTable.order);
             savedTable.costs.forEach((cost, index) => costOverrides.set(String(index).padStart(3, "0"), cost));
             costPool = makeCostedPool(availableWeaponRanks);
         }
@@ -2421,7 +2577,9 @@
         }
     }
 
+    initializeCostFilters();
     document.addEventListener("click", handleCostTableOutsideClick);
+    document.addEventListener("click", handleCostToolOutsideClick);
     document.addEventListener("dragover", followCostWeaponDrag);
     updateModeSettings();
     generateCard();
