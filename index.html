@@ -288,7 +288,7 @@
         .cost-toolbar { display: flex; justify-content: flex-end; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
         .cost-toolbar > details { position: relative; }
         .cost-toolbar > details > summary { padding: 5px 9px; border-radius: 8px; background: #e7f0e5; font-size: 0.82rem; cursor: pointer; }
-        .cost-tool-panel { position: absolute; top: 100%; right: 0; z-index: 5; width: min(300px, 84vw); padding: 12px; border: 1px solid #b9d0b7; border-radius: 10px; background: #fff; box-shadow: 0 5px 16px #29453233; }
+        .cost-tool-panel { position: absolute; top: 100%; right: 0; z-index: 5; width: min(300px, 84vw); max-height: min(70vh, 640px); overflow-y: auto; padding: 12px; border: 1px solid #b9d0b7; border-radius: 10px; background: #fff; box-shadow: 0 5px 16px #29453233; }
         .cost-tool-panel fieldset { display: flex; flex-wrap: wrap; gap: 7px; margin: 0 0 10px; padding: 0; border: 0; }
         .cost-tool-panel legend { margin-bottom: 5px; font-weight: bold; font-size: 0.8rem; }
         .cost-tool-panel label { display: inline-flex; align-items: center; gap: 3px; font-size: 0.8rem; cursor: pointer; }
@@ -796,6 +796,8 @@
             </div></details>
             <details id="cost-filter-tools" ontoggle="handleCostToolToggle('cost-filter-tools')"><summary>絞り込み</summary><div class="cost-tool-panel">
                 <fieldset id="cost-type-filters"><legend>武器種類</legend></fieldset>
+                <fieldset id="cost-sub-filters"><legend>サブ</legend></fieldset>
+                <fieldset id="cost-special-filters"><legend>スペシャル</legend></fieldset>
                 <fieldset><legend>射程</legend><div class="cost-range-inputs"><label>最低 <input type="number" id="cost-range-min" value="1.5" step="0.1" oninput="renderCostTable()"></label><span>〜</span><label>最長 <input type="number" id="cost-range-max" value="6.2" step="0.1" oninput="renderCostTable()"></label></div></fieldset>
                 <fieldset id="cost-hits-filters"><legend>確定数</legend></fieldset>
             </div></details>
@@ -1728,7 +1730,9 @@
     function initializeCostFilters() {
         for (const [containerId, values, prefix] of [
             ["cost-type-filters", weaponTypes, "cost-filter-type-"],
-            ["cost-hits-filters", [1, 2, 3, 4, 5], "cost-filter-hits-"]
+            ["cost-hits-filters", [1, 2, 3, 4, 5], "cost-filter-hits-"],
+            ["cost-sub-filters", defaultSubNames, "cost-filter-sub-"],
+            ["cost-special-filters", defaultUltimateNames, "cost-filter-special-"]
         ]) {
             const container = document.getElementById(containerId);
             for (const value of values) {
@@ -1781,12 +1785,16 @@
     function isCostWeaponFiltered(item) {
         const types = weaponTypes.filter(type => document.getElementById(`cost-filter-type-${type}`).checked);
         const hits = [1, 2, 3, 4, 5].filter(value => document.getElementById(`cost-filter-hits-${value}`).checked);
+        const subs = defaultSubNames.filter(name => document.getElementById(`cost-filter-sub-${name}`).checked);
+        const specials = defaultUltimateNames.filter(name => document.getElementById(`cost-filter-special-${name}`).checked);
         const minimumText = document.getElementById("cost-range-min").value.trim();
         const maximumText = document.getElementById("cost-range-max").value.trim();
         const minimum = minimumText ? Number(minimumText) : -Infinity;
         const maximum = maximumText ? Number(maximumText) : Infinity;
         return (types.length && !types.includes(item.weaponType)) ||
             (hits.length && !hits.includes(item.hits)) ||
+            (subs.length && !subs.includes(item.sub)) ||
+            (specials.length && !specials.includes(item.special)) ||
             (Number.isFinite(minimum) && item.range < minimum) ||
             (Number.isFinite(maximum) && item.range > maximum);
     }
