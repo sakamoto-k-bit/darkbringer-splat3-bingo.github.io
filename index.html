@@ -339,6 +339,8 @@
         .cost-weapons { display: flex; flex-wrap: wrap; gap: 6px; }
         .cost-weapons img, .cost-weapons .fallback-num { width: 48px; height: 48px; }
         .cost-weapons img { object-fit: contain; }
+        .cost-kit-icons { display: flex; justify-content: center; gap: 2px; width: 100%; margin-top: 2px; pointer-events: none; }
+        .cost-kit-icons img { width: 26px; height: 26px; object-fit: contain; }
         .cost-weapons .fallback-num { display: flex; align-items: center; justify-content: center; }
         .cost-weapon-entry { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 54px; }
         .cost-weapon-entry.is-selected { border-radius: 8px; background: #dcebd9; }
@@ -797,6 +799,7 @@
                 <fieldset><legend>射程</legend><div class="cost-range-inputs"><label>最低 <input type="number" id="cost-range-min" value="1.5" step="0.1" oninput="renderCostTable()"></label><span>〜</span><label>最長 <input type="number" id="cost-range-max" value="6.2" step="0.1" oninput="renderCostTable()"></label></div></fieldset>
                 <fieldset id="cost-hits-filters"><legend>確定数</legend></fieldset>
             </div></details>
+            <label class="cost-expand-control"><input type="checkbox" id="cost-show-kit" onchange="renderCostTable()">サブスペを表示</label>
             <label class="cost-expand-control"><input type="checkbox" id="cost-expand" onchange="toggleCostExpansion()">全展開</label>
         </div>
         <div class="cost-id-tools">
@@ -901,7 +904,7 @@
 <p class="id-status normal-only" id="id-status" role="status" aria-live="polite"></p>
 
 <script>
-    // 配列の順番が RandNum_000.png 〜 RandNum_154.png に対応する
+    // 配列の順番が W000.png 〜 W154.png に対応する
     const weaponNames = [
         "スプラシューター",
         "わかばシューター",
@@ -1062,16 +1065,25 @@
     const fallbackWeaponRanks = Object.freeze([3,22,56,7,20,77,94,77,11,77,94,33,77,110,110,1,135,8,37,77,66,66,135,50,42,94,135,110,135,56,110,94,110,110,135,56,8,110,72,19,135,4,94,94,94,110,66,110,77,110,39,51,51,94,66,94,135,72,25,45,42,135,135,72,77,135,135,12,110,135,77,45,51,2,77,72,14,28,94,77,110,10,110,77,37,16,5,110,110,77,94,56,24,72,66,45,77,41,94,77,6,110,56,34,45,135,110,94,77,39,77,110,94,51,12,17,28,51,31,135,77,135,135,110,56,66,15,56,94,110,110,56,110,110,42,110,35,35,135,17,27,22,56,135,135,31,45,110,135,25,28,21,94,135,56]);
     const weaponTypes = ["シューター","ローラー","フデ","チャージャー","ブラスター","スロッシャー","スピナー","マニューバー","シェルター","ワイパー","ストリンガー"];
     const weaponStats = [[2.6,3,0],[2.3,4,0],[2.3,5,0],[2.5,4,0],[3.6,2,0],[4.6,4,0],[2.6,3,0],[2.6,3,0],[2.5,4,0],[2.5,4,0],[2.5,4,0],[1.7,3,0],[1.7,3,0],[2.3,5,0],[2.3,5,0],[2.7,2,0],[2.5,4,0],[3.5,3,0],[3.5,3,0],[3.5,3,0],[2.3,4,0],[3.8,3,0],[3.8,3,0],[2.7,2,0],[3.6,2,0],[3.6,2,0],[4.6,4,0],[4.6,4,0],[3.3,5,0],[3.3,5,0],[3.5,3,0],[3.5,3,0],[3.5,3,0],[3.2,4,0],[3.2,4,0],[3.2,4,0],[3.2,1,1],[2.7,1,1],[3.2,1,1],[2.7,1,1],[2.7,1,1],[4.8,1,1],[4.1,1,1],[4.8,1,1],[4.8,1,1],[4.1,1,1],[3.9,1,1],[3.9,1,1],[3.9,1,1],[1.5,4,2],[1.5,4,2],[1.9,3,2],[1.9,3,2],[1.9,3,2],[2.5,2,2],[2.5,2,2],[2.5,2,2],[5.2,1,3],[6.2,1,3],[3.8,1,3],[6.2,1,3],[4.35,1,3],[4.35,1,3],[4.3,2,3],[4.3,2,3],[5.2,1,3],[5.2,1,3],[5.75,2,3],[5.75,2,3],[3.8,1,3],[3.4,1,4],[2.3,1,4],[3.7,1,4],[2.7,1,4],[2.7,2,4],[4.2,2,4],[4.2,2,4],[4.2,2,4],[2.7,2,4],[3.7,2,4],[3.4,1,4],[2.7,1,4],[2.7,1,4],[3.3,1,4],[3.3,1,4],[2.3,1,4],[3.1,2,5],[3.1,2,5],[2.4,2,5],[3.3,2,5],[5.4,4,5],[5.4,4,5],[2.4,2,5],[2.4,2,5],[3.3,3,5],[3.3,3,5],[3.3,3,5],[3.3,2,5],[4.7,2,5],[4.7,2,5],[4.2,4,6],[5.0,3,6],[3.0,4,6],[3.6,4,6],[4.7,4,6],[4.7,4,6],[3.5,4,6],[3.5,4,6],[5.0,3,6],[5.0,3,6],[3.0,4,6],[3.0,4,6],[3.6,4,6],[4.2,4,6],[2.5,4,7],[2.0,3,7],[3.4,4,7],[3.4,2,7],[2.8,4,7],[3.4,4,7],[3.4,4,7],[3.4,2,7],[4.1,4,7],[4.1,4,7],[2.5,4,7],[2.5,4,7],[2.0,3,7],[2.0,3,7],[2.8,4,7],[2.5,2,8],[3.1,1,8],[2.6,3,8],[2.6,3,8],[2.6,3,8],[3.0,2,8],[3.0,2,8],[2.5,2,8],[3.1,1,8],[3.1,1,8],[3.7,1,9],[4.5,1,9],[3.3,1,9],[3.3,1,9],[3.7,1,9],[3.7,1,9],[4.5,1,9],[4.5,1,9],[5.8,1,10],[3.6,1,10],[5.8,1,10],[5.8,1,10],[5.3,1,10],[5.3,1,10],[3.6,1,10],[3.6,1,10]];
+    const defaultSubNames = ["スプラッシュボム","キューバンボム","クイックボム","カーリングボム","ロボットボム","タンサンボム","トーピード","スプリンクラー","スプラッシュシールド","ジャンプビーコン","ポイントセンサー","トラップ","ポイズンミスト","ラインマーカー"];
+    const defaultUltimateNames = ["ウルトラショット","エナジースタンド","カニタンク","キューインキ","グレートバリア","サメライド","ショクワンダー","トリプルトルネード","ホップソナー","メガホンレーザー5.1ch","テイオウイカ","デコイチラシ","スミナガシート","ウルトラチャクチ","アメフラシ","ウルトラハンコ","ジェットパック","ナイスダマ","マルチミサイル"];
+    const defaultWeaponKitIds = [[1,0],[0,4],[5,5],[1,1],[7,3],[13,3],[0,7],[2,10],[2,2],[1,7],[12,14],[3,15],[9,9],[7,17],[2,12],[8,9],[4,11],[13,2],[1,17],[0,18],[6,8],[8,0],[4,12],[3,12],[8,10],[13,1],[12,14],[2,13],[10,9],[11,16],[10,1],[8,4],[1,7],[3,2],[2,15],[0,16],[3,4],[4,6],[9,10],[2,0],[5,11],[7,1],[11,18],[0,11],[10,9],[1,12],[8,3],[13,14],[6,13],[0,9],[11,15],[1,6],[9,14],[4,10],[3,8],[10,18],[8,0],[0,3],[11,8],[10,4],[9,10],[6,18],[5,15],[4,9],[5,11],[8,7],[7,2],[7,1],[8,14],[4,6],[1,8],[0,6],[11,7],[4,4],[0,0],[12,3],[13,9],[1,1],[3,11],[6,16],[0,10],[10,13],[9,2],[7,5],[2,17],[5,15],[0,7],[13,6],[12,16],[5,17],[7,14],[13,10],[5,1],[0,12],[1,5],[9,8],[3,2],[10,0],[10,14],[8,13],[7,8],[4,17],[2,15],[10,14],[5,16],[11,3],[3,1],[0,2],[11,12],[7,4],[12,4],[9,0],[1,13],[10,10],[1,2],[9,1],[0,8],[8,17],[4,5],[9,11],[10,12],[10,0],[11,9],[2,7],[3,13],[5,4],[1,2],[0,9],[7,6],[7,7],[9,3],[11,5],[6,12],[3,9],[13,4],[12,13],[4,16],[11,0],[12,11],[6,15],[2,6],[1,4],[8,16],[9,18],[3,0],[12,2],[4,17],[12,9],[3,18],[7,11],[13,16],[4,15],[10,8],[8,5],[6,17]];
     const TOTAL_IMAGES = weaponNames.length;
+    let subNameToId = new Map(defaultSubNames.map((name, index) => [name, `S${String(index).padStart(3, "0")}`]));
+    let ultimateNameToId = new Map(defaultUltimateNames.map((name, index) => [name, `U${String(index).padStart(3, "0")}`]));
+    const weaponId = index => `W${String(index).padStart(3, "0")}`;
+    const weaponIndex = id => Number(id.slice(1));
     const itemPool = Array.from({ length: TOTAL_IMAGES }, (_, i) => {
-        const num = String(i).padStart(3, "0");
+        const id = weaponId(i);
         return {
-            id: num,
+            id,
             name: weaponNames[i],
             range: weaponStats[i][0],
             hits: weaponStats[i][1],
             weaponType: weaponTypes[weaponStats[i][2]],
-            src: `images/RandNum_${num}.png`
+            sub: defaultSubNames[defaultWeaponKitIds[i][0]],
+            special: defaultUltimateNames[defaultWeaponKitIds[i][1]],
+            src: `images/weapon/${id}.png`
         };
     });
     let availableWeaponRanks = fallbackWeaponRanks;
@@ -1082,12 +1094,13 @@
             if (rows.length !== TOTAL_IMAGES + 1) throw new Error("武器データの件数が正しくありません");
             const updated = Array(TOTAL_IMAGES);
             for (const row of rows.slice(1)) {
-                const match = row.match(/^(\d{3}) (\d+(?:\.\d+)?) ([1-5]) (\S+) (.+)$/);
+                const match = row.match(/^(W\d{3}) (\d+(?:\.\d+)?) ([1-5]) (\S+) (\S+)(?: (\S+) (\S+))?$/);
                 if (!match) throw new Error("武器データの形式が正しくありません");
-                const id = Number(match[1]);
+                const id = weaponIndex(match[1]);
                 if (id >= TOTAL_IMAGES || updated[id] || match[5] !== weaponNames[id] ||
                     !weaponTypes.includes(match[4])) throw new Error("武器データの内容が正しくありません");
-                updated[id] = { range: Number(match[2]), hits: Number(match[3]), weaponType: match[4] };
+                updated[id] = { range: Number(match[2]), hits: Number(match[3]), weaponType: match[4],
+                    sub: match[6] ?? "", special: match[7] ?? "" };
             }
             if (updated.filter(Boolean).length !== TOTAL_IMAGES) throw new Error("武器データが不足しています");
             updated.forEach((value, id) => Object.assign(itemPool[id], value));
@@ -1096,9 +1109,9 @@
         if (rows.length !== TOTAL_IMAGES) throw new Error("武器順位データの件数が正しくありません");
         const ranks = Array(TOTAL_IMAGES);
         for (const row of rows) {
-            const match = row.match(/^(\d{3}) (\d{3}) (.+)$/);
+            const match = row.match(/^(W?\d{3}) (\d{3}) (.+)$/);
             if (!match) throw new Error("武器順位データの形式が正しくありません");
-            const id = Number(match[1]);
+            const id = match[1].startsWith("W") ? weaponIndex(match[1]) : Number(match[1]);
             const rank = Number(match[2]);
             if (id >= TOTAL_IMAGES || ranks[id] !== undefined ||
                 match[3] !== weaponNames[id] || rank < 1 || rank > TOTAL_IMAGES) {
@@ -1110,6 +1123,22 @@
         return ranks;
     }
 
+    function parseIconCatalog(text, prefix, expectedCount) {
+        const rows = text.trim().split(/\r?\n/);
+        if (rows.length !== expectedCount + 1 || !rows[0].startsWith("ID ")) {
+            throw new Error("サブ・スペシャルの件数が正しくありません");
+        }
+        const catalog = new Map();
+        rows.slice(1).forEach((row, index) => {
+            const match = row.match(/^([SU]\d{3}) (\S+)$/);
+            if (!match || match[1] !== `${prefix}${String(index).padStart(3, "0")}` || catalog.has(match[2])) {
+                throw new Error("サブ・スペシャルの形式が正しくありません");
+            }
+            catalog.set(match[2], match[1]);
+        });
+        return catalog;
+    }
+
     // 公開ページではDataの最新版を読み、file://で開いたときは内蔵データを使う。
     if (typeof location !== "undefined" && location.protocol !== "file:" && typeof fetch === "function") {
         fetch("Data/WeaponData.txt", { cache: "no-store" })
@@ -1117,8 +1146,25 @@
                 if (!response.ok) throw new Error("武器順位データを取得できません");
                 return response.text();
             })
-            .then(text => { availableWeaponRanks = parseWeaponRanks(text); })
+            .then(text => {
+                availableWeaponRanks = parseWeaponRanks(text);
+                if (activeCostPool) {
+                    activeCostPool = makeCostedPool(availableWeaponRanks);
+                    renderCostTable();
+                }
+            })
             .catch(() => { /* 内蔵の順位データを使う */ });
+        Promise.all(["SubData.txt", "ultimateData.txt"].map(name =>
+            fetch(`Data/${name}`, { cache: "no-store" }).then(response => {
+                if (!response.ok) throw new Error("サブ・スペシャルのデータを取得できません");
+                return response.text();
+            })))
+            .then(([subText, ultimateText]) => {
+                subNameToId = parseIconCatalog(subText, "S", defaultSubNames.length);
+                ultimateNameToId = parseIconCatalog(ultimateText, "U", defaultUltimateNames.length);
+                if (activeCostPool) renderCostTable();
+            })
+            .catch(() => { /* 内蔵の対応表を使う */ });
     }
 
     let boardSize = 5;
@@ -1137,7 +1183,7 @@
     const costTables = Object.fromEntries(COST_RULES.map(rule => [rule, new Map()]));
     for (const rule of COST_RULES) {
         initialCosts.forEach((cost, index) => {
-            costTables[rule].set(String(index).padStart(3, "0"), cost);
+            costTables[rule].set(weaponId(index), cost);
         });
     }
     let selectedCostRule = "area";
@@ -1486,7 +1532,7 @@
     function makeCostedPool(ranks, overrides = costOverrides) {
         if (ranks.length !== TOTAL_IMAGES) throw new Error("武器順位データが不足しています");
         const sorted = itemPool.map((item, index) => ({ ...item, rank: ranks[index] }))
-            .sort((left, right) => left.rank - right.rank || Number(left.id) - Number(right.id));
+            .sort((left, right) => left.rank - right.rank || weaponIndex(left.id) - weaponIndex(right.id));
         sorted.forEach((item, index) => {
             item.cost = overrides.get(item.id) ?? Math.max(1, 10 - Math.floor(index / 15));
         });
@@ -1704,7 +1750,7 @@
             orders = new Map();
             for (let value = 0; value <= 10; value++) {
                 const items = activeCostPool.filter(item => item.cost === value);
-                if (value === 1) items.sort((a, b) => Number(a.id) - Number(b.id));
+                if (value === 1) items.sort((a, b) => weaponIndex(a.id) - weaponIndex(b.id));
                 orders.set(value, items.map(item => item.id));
             }
             costManualOrders[selectedCostRule] = orders;
@@ -1715,7 +1761,7 @@
     function restoreCostOrder(rule, costs, order) {
         if (!order) { costManualOrders[rule] = null; return; }
         const rows = new Map(Array.from({ length: 11 }, (_, cost) => [cost, []]));
-        for (const id of order) rows.get(costs[id]).push(String(id).padStart(3, "0"));
+        for (const id of order) rows.get(costs[id]).push(weaponId(id));
         costManualOrders[rule] = rows;
         document.querySelector('input[name="cost-sort"][value="manual"]').checked = true;
     }
@@ -1729,7 +1775,7 @@
         const compare = (a, b) => sort === "type" ? weaponTypes.indexOf(a.weaponType) - weaponTypes.indexOf(b.weaponType)
             : sort === "range" ? a.range - b.range
             : sort === "hits" ? a.hits - b.hits : a.name.localeCompare(b.name, "ja");
-        return items.sort((a, b) => direction * compare(a, b) || Number(a.id) - Number(b.id));
+        return items.sort((a, b) => direction * compare(a, b) || weaponIndex(a.id) - weaponIndex(b.id));
     }
 
     function isCostWeaponFiltered(item) {
@@ -1949,6 +1995,24 @@
                 };
                 imageButton.appendChild(image);
                 entry.appendChild(imageButton);
+                if (document.getElementById("cost-show-kit").checked) {
+                    const icons = document.createElement("div");
+                    icons.className = "cost-kit-icons";
+                    for (const [name, id, path] of [
+                        [item.sub, subNameToId.get(item.sub), "sub"],
+                        [item.special, ultimateNameToId.get(item.special), "ultimate"]
+                    ]) {
+                        if (!id) continue;
+                        const icon = document.createElement("img");
+                        icon.src = path === "sub" ? `images/sub/SubNum_${id}.png`
+                            : `images/ultimate/UltNum_${id}.png`;
+                        icon.alt = `${path === "sub" ? "サブ" : "スペシャル"}: ${name}`;
+                        icon.title = icon.alt;
+                        icon.loading = "lazy";
+                        icons.appendChild(icon);
+                    }
+                    entry.appendChild(icons);
+                }
                 if (selected) {
                     const down = document.createElement("button");
                     down.type = "button";
@@ -1981,7 +2045,7 @@
             throw new Error("コスト表がありません");
         }
         const costs = Array(TOTAL_IMAGES);
-        activeCostPool.forEach(item => { costs[Number(item.id)] = item.cost; });
+        activeCostPool.forEach(item => { costs[weaponIndex(item.id)] = item.cost; });
         if (costs.filter(() => true).length !== TOTAL_IMAGES ||
             costs.some(cost => !Number.isInteger(cost) || cost < 0 || cost > 10)) {
             throw new Error("コスト表の内容が正しくありません");
@@ -1991,7 +2055,7 @@
             bytes.push((costs[index] << 4) | (costs[index + 1] || 0));
         }
         for (const cost of [0, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1]) {
-            bytes.push(...visibleCostRowItems(cost).map(item => Number(item.id)));
+            bytes.push(...visibleCostRowItems(cost).map(item => weaponIndex(item.id)));
         }
         const crc = cardIdChecksum(bytes);
         bytes.push(crc >> 8, crc & 255);
@@ -2080,7 +2144,7 @@
         }
         const targetPool = makeCostedPool(availableWeaponRanks, costTables[targetRule]);
         const pool = targetPool.map(item => ({ ...item }));
-        pool.forEach(item => { item.cost = costs[Number(item.id)]; });
+        pool.forEach(item => { item.cost = costs[weaponIndex(item.id)]; });
         let settings;
         try { settings = readPendingSettings(); } catch { /* 入力途中の設定は生成時に確認する */ }
         if (settings?.costMode) {
@@ -2118,7 +2182,7 @@
     function createCardId() {
         const centerIndex = Math.floor(board.length / 2);
         const bytes = [1, boardSize, board[centerIndex].free ? 1 : 0];
-        board.forEach(item => bytes.push(item.free ? 255 : Number(item.id)));
+        board.forEach(item => bytes.push(item.free ? 255 : weaponIndex(item.id)));
         for (let start = 0; start < board.length; start += 8) {
             let bits = 0;
             for (let bit = 0; bit < 8 && start + bit < board.length; bit++) {
@@ -2236,7 +2300,7 @@
 
     function createBattleCardId() {
         const packTeam = team => ({
-            ids: teamBoards[team].items.map(item => item.free ? 255 : Number(item.id)),
+            ids: teamBoards[team].items.map(item => item.free ? 255 : weaponIndex(item.id)),
             marks: teamBoards[team].marked.map(marked => marked ? 1 : 0),
             costs: currentCostMode ? teamBoards[team].items.map(item => item.free ? 0 : item.cost) : null,
             names: Array.from({ length: 5 }, (_, index) =>
@@ -2395,7 +2459,7 @@
         if (saved.c) {
             costOverrides.clear();
             restoreCostOrder(selectedCostRule, savedTable.costs, savedTable.order);
-            savedTable.costs.forEach((cost, index) => costOverrides.set(String(index).padStart(3, "0"), cost));
+            savedTable.costs.forEach((cost, index) => costOverrides.set(weaponId(index), cost));
             costPool = makeCostedPool(availableWeaponRanks);
         }
         document.querySelector('input[name="game-mode"][value="battle"]').checked = true;
