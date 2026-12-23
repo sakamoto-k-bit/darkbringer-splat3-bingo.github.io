@@ -46,7 +46,7 @@
         }
         h1 { font-size: 1.5rem; margin-top: 2px; }
 
-        /* 上部ステータス＆名前表示トグル */
+        /* 上部ステータス */
         .toolbar {
             display: flex;
             flex-wrap: wrap;
@@ -70,6 +70,21 @@
             font-weight: normal;
             font-size: 0.82rem;
         }
+        .card-display-controls {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            width: min(100%, 640px);
+            margin-bottom: 8px;
+        }
+        .battle-team .card-display-controls { width: 100%; }
+        .battle-team .card-display-controls .toggle-label {
+            border: 1px solid var(--team-border);
+            background: rgba(255, 255, 255, 0.7);
+            color: var(--team-ink);
+        }
+        .card-display-controls .toggle-label { flex: none; }
 
         .settings-button {
             position: absolute;
@@ -504,7 +519,7 @@
             font-weight: bold;
             text-align: center;
         }
-        .team-cost-visibility { display: flex; align-items: center; justify-content: flex-end; gap: 5px; margin: 0 2px 6px; color: var(--team-ink); font-size: 0.82rem; cursor: pointer; }
+        .team-cost-visibility { display: flex; align-items: center; justify-content: flex-end; gap: 5px; margin: 0 2px; color: var(--team-ink); font-size: 0.82rem; cursor: pointer; }
         .team-cost-visibility[hidden] { display: none; }
         .battle-team .bingo-container.hide-costs .weapon-cost { display: none; }
         .battle-generate { margin: 18px 0; }
@@ -767,9 +782,11 @@
     <button class="c-button" type="button" onclick="generateCardFromSidebar()">カードを生成する</button>
 </dialog>
 
-<div class="toolbar">
-    <span class="badge-bingo normal-only">BINGO: <span id="bingo-num">0</span></span>
-    <span class="badge-reach normal-only">REACH: <span id="reach-num">0</span></span>
+<div class="toolbar normal-only">
+    <span class="badge-bingo">BINGO: <span id="bingo-num">0</span></span>
+    <span class="badge-reach">REACH: <span id="reach-num">0</span></span>
+</div>
+<div class="card-display-controls normal-only">
     <label class="toggle-label">
         <input type="checkbox" id="toggle-name" onchange="toggleNameDisplay()">
         名前を表示
@@ -830,7 +847,10 @@
             <h2>アルファチーム</h2>
             <p class="team-counts">BINGO: <span id="alpha-bingo-num">0</span>　REACH: <span id="alpha-reach-num">0</span></p>
             <p class="team-cost" id="alpha-cost" hidden></p>
-            <label class="team-cost-visibility" id="alpha-cost-visibility" hidden><input type="checkbox" id="alpha-hide-cost" onchange="toggleTeamCostVisibility('alpha')">コストを非表示</label>
+            <div class="card-display-controls">
+                <label class="toggle-label"><input type="checkbox" id="alpha-toggle-name" onchange="toggleNameDisplay()">名前を表示</label>
+                <label class="team-cost-visibility" id="alpha-cost-visibility" hidden><input type="checkbox" id="alpha-hide-cost" onchange="toggleTeamCostVisibility('alpha')">コストを非表示</label>
+            </div>
             <div class="bingo-container" id="alpha-box"><div class="bingo-grid" id="alpha-grid"></div></div>
             <fieldset class="team-members">
                 <legend>チームメンバー</legend>
@@ -847,7 +867,10 @@
             <h2>ブラボーチーム</h2>
             <p class="team-counts">BINGO: <span id="bravo-bingo-num">0</span>　REACH: <span id="bravo-reach-num">0</span></p>
             <p class="team-cost" id="bravo-cost" hidden></p>
-            <label class="team-cost-visibility" id="bravo-cost-visibility" hidden><input type="checkbox" id="bravo-hide-cost" onchange="toggleTeamCostVisibility('bravo')">コストを非表示</label>
+            <div class="card-display-controls">
+                <label class="toggle-label"><input type="checkbox" id="bravo-toggle-name" onchange="toggleNameDisplay()">名前を表示</label>
+                <label class="team-cost-visibility" id="bravo-cost-visibility" hidden><input type="checkbox" id="bravo-hide-cost" onchange="toggleTeamCostVisibility('bravo')">コストを非表示</label>
+            </div>
             <div class="bingo-container" id="bravo-box"><div class="bingo-grid" id="bravo-grid"></div></div>
             <fieldset class="team-members">
                 <legend>チームメンバー</legend>
@@ -864,6 +887,7 @@
     <div class="controls battle-generate">
         <button class="c-button" type="button" onclick="requestGenerateCard()">カードを生成する</button>
         <button class="c-button sub" type="button" onclick="copyBattleCardId()">カードIDを作成してコピー</button>
+        <button class="c-button sub" type="button" onclick="copyCardUrl()">カードURLを作成してコピー</button>
     </div>
     <div class="battle-card-id-tools">
         <div class="id-controls">
@@ -898,6 +922,7 @@
 <div class="controls">
     <button class="c-button normal-only" onclick="requestGenerateCard()">カードを生成する</button>
     <button class="c-button sub normal-only" onclick="copyCardId()">カードIDを作成してコピー</button>
+    <button class="c-button sub normal-only" onclick="copyCardUrl()">カードURLを作成してコピー</button>
 </div>
 <div class="id-controls normal-only">
     <input type="text" id="card-id-input" aria-label="カードID" placeholder="カードIDを入力または貼り付け" autocomplete="off" spellcheck="false" oninput="setIdStatus('')">
@@ -1180,8 +1205,13 @@
     let currentHandicapMode = false;
     let currentUnifiedBoard = false;
     const COST_RULES = ["area", "tower", "rainmaker", "clam", "turf"];
-    const DEFAULT_COST_TABLE_ID = "WC1-AaU6dHeVVSNKV3hmGXQ3EzIiVmMoSmVTI1NVQzRDdXEUNEkxY1kmp0Z6QoeUZ0OXY1dHh3d1hWhEh2dmVUYShnYzIyJFeBaWUyh3OYczQHQj";
+    // WC5の差分復元に使う固定基準表。この値を変更すると過去のWC5を復元できなくなる。
+    const COST_ID_BASELINE = "WC1-AaU6dHeVVSNKV3hmGXQ3EzIiVmMoSmVTI1NVQzRDdXEUNEkxY1kmp0Z6QoeUZ0OXY1dHh3d1hWhEh2dmVUYShnYzIyJFeBaWUyh3OYczQHQj";
+    const DEFAULT_COST_TABLE_ID = COST_ID_BASELINE;
+    const costIdBaselineCosts = readCostTableId(COST_ID_BASELINE);
     const initialCosts = readCostTableId(DEFAULT_COST_TABLE_ID);
+    // WC5の並び順の固定基準。武器順位データが更新されても過去のIDを再現できるよう保持する。
+    const COST_ID_BASE_ORDER = Uint8Array.from(atob("D0kAKVZkAxEkUQhDckx+VXOLJwSXAY1cOpWMTXSWdpELZ4iJElQybWEYPIY7R19okhczNEhxdQIdI1tmfH+DjpoUFS42Xn0mOT9LXQUHCQwTMEBGSk9TWWBjbG54BgoZHyorLDU3Tlpia3CAmA0OGx4gISUtLzFEUFJXWGVqb3uBgoSFh5MQFhocIig4PT5BQkVpd3l6io+QlJk="), character => character.charCodeAt(0));
     const costTables = Object.fromEntries(COST_RULES.map(rule => [rule, new Map()]));
     for (const rule of COST_RULES) {
         initialCosts.forEach((cost, index) => {
@@ -1358,9 +1388,14 @@
     }
 
     function toggleNameDisplay() {
-        const checked = document.getElementById("toggle-name").checked;
-        document.querySelectorAll(".bingo-container").forEach(box =>
-            box.classList.toggle("show-names", checked));
+        for (const [boxId, toggleId] of [
+            ["bingo-box", "toggle-name"],
+            ["alpha-box", "alpha-toggle-name"],
+            ["bravo-box", "bravo-toggle-name"]
+        ]) {
+            document.getElementById(boxId).classList.toggle("show-names",
+                document.getElementById(toggleId).checked);
+        }
     }
 
     function updateModeSettings() {
@@ -2048,6 +2083,131 @@
         status.classList.toggle("is-error", isError);
     }
 
+    function costOrderGroups(costs) {
+        return [0, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1].map(cost => ({
+            cost,
+            ids: costs.map((value, index) => value === cost ? index : null).filter(id => id !== null)
+        }));
+    }
+
+    function factorial(value) {
+        let result = 1n;
+        for (let number = 2; number <= value; number++) result *= BigInt(number);
+        return result;
+    }
+
+    function permutationByteCount(length) {
+        const limit = factorial(length);
+        let capacity = 1n;
+        let count = 0;
+        while (capacity < limit) { capacity *= 256n; count++; }
+        return count;
+    }
+
+    function encodeCostOrder(costs, bytes) {
+        for (const { cost, ids } of costOrderGroups(costs)) {
+            const available = ids.slice();
+            let rank = 0n;
+            for (const item of visibleCostRowItems(cost)) {
+                const index = available.indexOf(weaponIndex(item.id));
+                if (index < 0) throw new Error("コスト表の並び順が正しくありません");
+                rank = rank * BigInt(available.length) + BigInt(index);
+                available.splice(index, 1);
+            }
+            if (available.length) throw new Error("コスト表の並び順が不足しています");
+            const count = permutationByteCount(ids.length);
+            for (let index = count - 1; index >= 0; index--) {
+                bytes.push(Number((rank >> BigInt(index * 8)) & 255n));
+            }
+        }
+    }
+
+    function decodeCostOrder(costs, bytes, start) {
+        const order = [];
+        let position = start;
+        for (const { ids } of costOrderGroups(costs)) {
+            const count = permutationByteCount(ids.length);
+            if (position + count > bytes.length - 2) throw new Error("コスト表IDの並び順が不足しています");
+            let rank = 0n;
+            for (let index = 0; index < count; index++) rank = rank * 256n + BigInt(bytes[position++]);
+            if (rank >= factorial(ids.length)) throw new Error("コスト表IDの並び順が正しくありません");
+            const digits = Array(ids.length);
+            for (let index = ids.length - 1; index >= 0; index--) {
+                const radix = BigInt(ids.length - index);
+                digits[index] = Number(rank % radix);
+                rank /= radix;
+            }
+            const available = ids.slice();
+            digits.forEach(digit => order.push(available.splice(digit, 1)[0]));
+        }
+        if (position !== bytes.length - 2) throw new Error("コスト表IDの並び順が長すぎます");
+        return order;
+    }
+
+    function encodeShortCostOrder(costs, bytes) {
+        const groups = shortCostOrderGroups(costs);
+        let flags = 0;
+        const ranks = [];
+        groups.forEach(({ cost, ids }, groupIndex) => {
+            const actual = visibleCostRowItems(cost).map(item => weaponIndex(item.id));
+            if (actual.length !== ids.length || new Set(actual).size !== ids.length ||
+                actual.some(id => !ids.includes(id))) throw new Error("コスト表の並び順が正しくありません");
+            if (actual.every((id, index) => id === ids[index])) return;
+            flags |= 1 << groupIndex;
+            const available = ids.slice();
+            let rank = 0n;
+            actual.forEach(id => {
+                const index = available.indexOf(id);
+                rank = rank * BigInt(available.length) + BigInt(index);
+                available.splice(index, 1);
+            });
+            const count = permutationByteCount(ids.length);
+            for (let index = count - 1; index >= 0; index--) {
+                ranks.push(Number((rank >> BigInt(index * 8)) & 255n));
+            }
+        });
+        bytes.push(flags & 255, flags >> 8, ...ranks);
+    }
+
+    function decodeShortCostOrder(costs, bytes, start) {
+        if (start + 2 > bytes.length - 2) throw new Error("コスト表IDの並び順が不足しています");
+        const flags = bytes[start] | bytes[start + 1] << 8;
+        if (flags & ~0x7ff) throw new Error("コスト表IDの並び順が正しくありません");
+        let position = start + 2;
+        const order = [];
+        shortCostOrderGroups(costs).forEach(({ ids }, index) => {
+            if (!(flags & (1 << index))) { order.push(...ids); return; }
+            const count = permutationByteCount(ids.length);
+            if (!count || position + count > bytes.length - 2) {
+                throw new Error("コスト表IDの並び順が不足しています");
+            }
+            let rank = 0n;
+            for (let digit = 0; digit < count; digit++) rank = rank * 256n + BigInt(bytes[position++]);
+            if (rank === 0n || rank >= factorial(ids.length)) {
+                throw new Error("コスト表IDの並び順が正しくありません");
+            }
+            const digits = Array(ids.length);
+            for (let digit = ids.length - 1; digit >= 0; digit--) {
+                const radix = BigInt(ids.length - digit);
+                digits[digit] = Number(rank % radix);
+                rank /= radix;
+            }
+            const available = ids.slice();
+            digits.forEach(digit => order.push(available.splice(digit, 1)[0]));
+        });
+        if (position !== bytes.length - 2) throw new Error("コスト表IDの並び順が長すぎます");
+        return order;
+    }
+
+    function shortCostOrderGroups(costs) {
+        return [0, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1].map(cost => ({
+            cost,
+            ids: cost === 1
+                ? costs.map((value, index) => value === 1 ? index : null).filter(id => id !== null)
+                : Array.from(COST_ID_BASE_ORDER).filter(id => costs[id] === cost)
+        }));
+    }
+
     function createCostTableId() {
         if (!activeCostPool || activeCostPool.length !== TOTAL_IMAGES) {
             throw new Error("コスト表がありません");
@@ -2058,21 +2218,39 @@
             costs.some(cost => !Number.isInteger(cost) || cost < 0 || cost > 10)) {
             throw new Error("コスト表の内容が正しくありません");
         }
-        const bytes = [3, COST_RULES.indexOf(selectedCostRule)];
-        for (let index = 0; index < TOTAL_IMAGES; index += 2) {
-            bytes.push((costs[index] << 4) | (costs[index + 1] || 0));
+        const differences = costs.map((cost, index) => cost === costIdBaselineCosts[index] ? null : index)
+            .filter(index => index !== null);
+        const mode = costs.every(cost => cost === costs[0]) ? 2
+            : 1 + differences.length * 2 < Math.ceil(TOTAL_IMAGES / 2) ? 1 : 0;
+        const bytes = [5, COST_RULES.indexOf(selectedCostRule), mode];
+        if (mode === 2) bytes.push(costs[0]);
+        else if (mode === 1) {
+            bytes.push(differences.length);
+            differences.forEach(index => bytes.push(index, costs[index]));
+        } else {
+            for (let index = 0; index < TOTAL_IMAGES; index += 2) {
+                bytes.push((costs[index] << 4) | (costs[index + 1] || 0));
+            }
         }
-        for (const cost of [0, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1]) {
-            bytes.push(...visibleCostRowItems(cost).map(item => weaponIndex(item.id)));
-        }
+        encodeShortCostOrder(costs, bytes);
         const crc = cardIdChecksum(bytes);
         bytes.push(crc >> 8, crc & 255);
-        return "WC3-" + btoa(String.fromCharCode(...bytes))
+        const shortId = "WC5-" + btoa(String.fromCharCode(...bytes))
             .replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+        const oldBytes = [4, COST_RULES.indexOf(selectedCostRule)];
+        for (let index = 0; index < TOTAL_IMAGES; index += 2) {
+            oldBytes.push((costs[index] << 4) | (costs[index + 1] || 0));
+        }
+        encodeCostOrder(costs, oldBytes);
+        const oldCrc = cardIdChecksum(oldBytes);
+        oldBytes.push(oldCrc >> 8, oldCrc & 255);
+        const oldId = "WC4-" + btoa(String.fromCharCode(...oldBytes))
+            .replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+        return shortId.length <= oldId.length ? shortId : oldId;
     }
 
     function parseCostTableId(value) {
-        if (!/^WC[123]-[A-Za-z0-9_-]+$/.test(value) || value.length > 400) {
+        if (!/^WC[12345]-[A-Za-z0-9_-]+$/.test(value) || value.length > 400) {
             throw new Error("コスト表IDの形式が正しくありません");
         }
         const version = Number(value[2]);
@@ -2088,10 +2266,47 @@
         } catch {
             throw new Error("コスト表IDの形式が正しくありません");
         }
-        if (bytes.length !== offset + Math.ceil(TOTAL_IMAGES / 2) + (version === 3 ? TOTAL_IMAGES : 0) + 2 || bytes[0] !== version ||
+        const minimumLength = offset + Math.ceil(TOTAL_IMAGES / 2) + 2;
+        if ((version === 5 ? bytes.length < 8 : version === 4 ? bytes.length < minimumLength
+            : bytes.length !== minimumLength + (version === 3 ? TOTAL_IMAGES : 0)) || bytes[0] !== version ||
             (version !== 1 && bytes[1] >= COST_RULES.length) ||
             (bytes[bytes.length - 2] << 8 | bytes[bytes.length - 1]) !== cardIdChecksum(bytes.slice(0, -2))) {
             throw new Error("コスト表IDの内容が正しくありません");
+        }
+        if (version === 5) {
+            let position = 3;
+            let costs;
+            if (bytes[2] === 2) {
+                if (position >= bytes.length - 4 || bytes[position] > 10) throw new Error("コスト表IDの内容が正しくありません");
+                costs = Array(TOTAL_IMAGES).fill(bytes[position++]);
+            } else if (bytes[2] === 1) {
+                const count = bytes[position++];
+                if (position + count * 2 > bytes.length - 4) throw new Error("コスト表IDの内容が正しくありません");
+                costs = [...costIdBaselineCosts];
+                let previous = -1;
+                for (let index = 0; index < count; index++) {
+                    const weapon = bytes[position++];
+                    const cost = bytes[position++];
+                    if (weapon <= previous || weapon >= TOTAL_IMAGES || cost > 10 || cost === costIdBaselineCosts[weapon]) {
+                        throw new Error("コスト表IDの内容が正しくありません");
+                    }
+                    costs[weapon] = cost;
+                    previous = weapon;
+                }
+            } else if (bytes[2] === 0) {
+                const count = Math.ceil(TOTAL_IMAGES / 2);
+                if (position + count > bytes.length - 4) throw new Error("コスト表IDの内容が正しくありません");
+                costs = Array.from({ length: TOTAL_IMAGES }, (_, index) => {
+                    const packed = bytes[position + Math.floor(index / 2)];
+                    const cost = index % 2 === 0 ? packed >> 4 : packed & 15;
+                    if (cost > 10) throw new Error("コスト表IDの内容が正しくありません");
+                    return cost;
+                });
+                if (bytes[position + count - 1] & 15) throw new Error("コスト表IDの内容が正しくありません");
+                position += count;
+            } else throw new Error("コスト表IDの内容が正しくありません");
+            return { rule: COST_RULES[bytes[1]], costs,
+                order: decodeShortCostOrder(costs, bytes, position) };
         }
         const costs = Array.from({ length: TOTAL_IMAGES }, (_, index) => {
             const packed = bytes[offset + Math.floor(index / 2)];
@@ -2102,8 +2317,9 @@
         if ((bytes[offset + Math.floor(TOTAL_IMAGES / 2)] & 15) !== 0) {
             throw new Error("コスト表IDの内容が正しくありません");
         }
-        const order = version === 3
-            ? Array.from(bytes.slice(offset + Math.ceil(TOTAL_IMAGES / 2), -2)) : null;
+        const order = version === 4
+            ? decodeCostOrder(costs, bytes, offset + Math.ceil(TOTAL_IMAGES / 2))
+            : version === 3 ? Array.from(bytes.slice(offset + Math.ceil(TOTAL_IMAGES / 2), -2)) : null;
         if (order && (order.length !== TOTAL_IMAGES || new Set(order).size !== TOTAL_IMAGES ||
             order.some(id => id >= TOTAL_IMAGES))) throw new Error("コスト表IDの並び順が正しくありません");
         return { rule: version === 1 ? null : COST_RULES[bytes[1]], costs, order };
@@ -2187,25 +2403,73 @@
         return crc;
     }
 
-    function createCardId() {
-        const centerIndex = Math.floor(board.length / 2);
-        const bytes = [1, boardSize, board[centerIndex].free ? 1 : 0];
-        board.forEach(item => bytes.push(item.free ? 255 : weaponIndex(item.id)));
-        for (let start = 0; start < board.length; start += 8) {
+    function radixByteCount(radix, count) {
+        const limit = BigInt(radix) ** BigInt(count);
+        let capacity = 1n;
+        let bytes = 0;
+        while (capacity < limit) { capacity *= 256n; bytes++; }
+        return bytes;
+    }
+
+    function packWeaponIds(ids, bytes) {
+        let value = 0n;
+        ids.forEach(id => {
+            if (!Number.isInteger(id) || id < 0 || id >= TOTAL_IMAGES) {
+                throw new Error("カードの武器が正しくありません");
+            }
+            value = value * BigInt(TOTAL_IMAGES) + BigInt(id);
+        });
+        for (let index = radixByteCount(TOTAL_IMAGES, ids.length) - 1; index >= 0; index--) {
+            bytes.push(Number(value >> BigInt(index * 8) & 255n));
+        }
+    }
+
+    function unpackWeaponIds(bytes, start, count) {
+        const length = radixByteCount(TOTAL_IMAGES, count);
+        let value = 0n;
+        for (let index = 0; index < length; index++) value = value * 256n + BigInt(bytes[start + index]);
+        if (value >= BigInt(TOTAL_IMAGES) ** BigInt(count)) throw new Error("カードIDの武器が正しくありません");
+        const ids = Array(count);
+        for (let index = count - 1; index >= 0; index--) {
+            ids[index] = Number(value % BigInt(TOTAL_IMAGES));
+            value /= BigInt(TOTAL_IMAGES);
+        }
+        return ids;
+    }
+
+    function packMarks(marks, bytes) {
+        for (let start = 0; start < marks.length; start += 8) {
             let bits = 0;
-            for (let bit = 0; bit < 8 && start + bit < board.length; bit++) {
-                if (opened[start + bit]) bits |= 1 << bit;
+            for (let bit = 0; bit < 8 && start + bit < marks.length; bit++) {
+                if (marks[start + bit]) bits |= 1 << bit;
             }
             bytes.push(bits);
         }
+    }
+
+    function unpackMarks(bytes, start, count) {
+        const length = Math.ceil(count / 8);
+        if (count % 8 && bytes[start + length - 1] >> (count % 8)) {
+            throw new Error("カードIDのチェック状態が正しくありません");
+        }
+        return Array.from({ length: count }, (_, index) =>
+            Number(Boolean(bytes[start + Math.floor(index / 8)] & (1 << (index % 8)))));
+    }
+
+    function createCardId() {
+        const centerIndex = Math.floor(board.length / 2);
+        const free = Boolean(board[centerIndex].free);
+        const bytes = [([3, 5, 7, 9, 11].indexOf(boardSize) << 1) | Number(free)];
+        packWeaponIds(board.filter(item => !item.free).map(item => weaponIndex(item.id)), bytes);
+        packMarks(opened, bytes);
         const crc = cardIdChecksum(bytes);
         bytes.push(crc >> 8, crc & 255);
-        return "DB1-" + btoa(String.fromCharCode(...bytes))
+        return "DB3-" + btoa(String.fromCharCode(...bytes))
             .replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
     }
 
     function readCardId(value) {
-        if (!/^DB1-[A-Za-z0-9_-]+$/.test(value) || value.length > 256) {
+        if (!/^DB[13]-[A-Za-z0-9_-]+$/.test(value) || value.length > 256) {
             throw new Error("カードIDの形式が正しくありません");
         }
         let bytes;
@@ -2215,9 +2479,34 @@
             bytes = Uint8Array.from(binary, character => character.charCodeAt(0));
             const canonical = btoa(String.fromCharCode(...bytes))
                 .replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-            if (value !== "DB1-" + canonical) throw new Error("Non-canonical card ID");
+            if (value !== value.slice(0, 4) + canonical) throw new Error("Non-canonical card ID");
         } catch {
             throw new Error("カードIDの形式が正しくありません");
+        }
+        if (value.startsWith("DB3-")) {
+            if (bytes.length < 4 ||
+                (bytes[bytes.length - 2] << 8 | bytes[bytes.length - 1]) !== cardIdChecksum(bytes.slice(0, -2))) {
+                throw new Error("カードIDの内容が正しくありません");
+            }
+            const header = bytes[0];
+            if (header > 9) throw new Error("カードIDの内容が正しくありません");
+            const size = [3, 5, 7, 9, 11][header >> 1];
+            const hasFree = Boolean(header & 1);
+            const count = size * size;
+            const weaponCount = count - Number(hasFree);
+            const idBytes = radixByteCount(TOTAL_IMAGES, weaponCount);
+            if (bytes.length !== 1 + idBytes + Math.ceil(count / 8) + 2) {
+                throw new Error("カードIDの内容が正しくありません");
+            }
+            const ids = unpackWeaponIds(bytes, 1, weaponCount);
+            if (new Set(ids).size !== ids.length) throw new Error("カードIDの内容が正しくありません");
+            const center = Math.floor(count / 2);
+            const items = Array.from({ length: count }, (_, index) =>
+                hasFree && index === center ? { free: true }
+                    : itemPool[ids[index - (hasFree && index > center ? 1 : 0)]]);
+            const marked = unpackMarks(bytes, 1 + idBytes, count).map(Boolean);
+            if (hasFree && !marked[center]) throw new Error("カードIDの内容が正しくありません");
+            return { size, hasFree, items, marked };
         }
         const size = bytes[1];
         const hasFree = bytes[2] === 1;
@@ -2277,7 +2566,7 @@
         }
     }
 
-    function generateFromId() {
+    function generateFromId(skipConfirmation = false) {
         const value = document.getElementById("card-id-input").value.trim();
         if (!value) {
             setIdStatus("カードIDを入力してください", true);
@@ -2290,7 +2579,7 @@
             setIdStatus("カードIDが正しくありません。入力内容を確認してください", true);
             return;
         }
-        if (!confirmCardReplacement()) return;
+        if (!skipConfirmation && !confirmCardReplacement()) return;
         document.querySelector('input[name="game-mode"][value="normal"]').checked = true;
         updateModeSettings();
         document.querySelector(`input[name="board-size"][value="${savedCard.size}"]`).checked = true;
@@ -2298,6 +2587,7 @@
         updateCostBounds();
         applyCard(savedCard.items, savedCard.size, savedCard.marked);
         setIdStatus("IDのカードを生成しました");
+        return true;
     }
 
     function setBattleIdStatus(message, isError = false) {
@@ -2321,22 +2611,149 @@
             u: currentUnifiedBoard ? 1 : 0,
             g: [teamTargetCosts.alpha, teamTargetCosts.bravo],
             w: winner === "alpha" ? 1 : winner === "bravo" ? 2 : 0,
-            n: document.getElementById("toggle-name").checked ? 1 : 0,
+            n: document.getElementById("alpha-toggle-name").checked ? 1 : 0,
+            bn: document.getElementById("bravo-toggle-name").checked ? 1 : 0,
             r: selectedCostRule,
             x: document.getElementById("cross-rule-import").checked ? 1 : 0,
             d: ["alpha", "bravo"].map(team => document.getElementById(`${team}-hide-cost`).checked ? 1 : 0),
             q: currentCostMode ? createCostTableId() : null,
             a: packTeam("alpha"), b: packTeam("bravo")
         };
-        const bytes = Array.from(new TextEncoder().encode(JSON.stringify(data)));
+        const tableCosts = data.c ? parseCostTableId(data.q).costs : null;
+        const savedTeamCosts = data.c ? [data.a, data.b].map(team => team.ids.some((id, index) =>
+            team.costs[index] !== (id === 255 ? 0 : tableCosts[id]))) : [false, false];
+        const hasFree = data.a.ids[Math.floor(data.s * data.s / 2)] === 255;
+        const flags = data.c | data.h << 1 | data.u << 2 | data.w << 3 |
+            data.n << 5 | data.x << 6 | data.d[0] << 7 | data.d[1] << 8 |
+            Number(savedTeamCosts[0]) << 9 | Number(savedTeamCosts[1]) << 10 |
+            data.bn << 11 | 1 << 12;
+        const bytes = [4, [3, 5, 7, 9, 11].indexOf(data.s) * 2 + Number(hasFree),
+            data.t, flags & 255, flags >> 8, COST_RULES.indexOf(data.r)];
+        data.g.forEach(value => writeIdVaruint(value, bytes));
+        for (const [teamIndex, team] of [data.a, data.b].entries()) {
+            packWeaponIds(team.ids.filter(id => id !== 255), bytes);
+            packMarks(team.marks, bytes);
+            if (savedTeamCosts[teamIndex]) {
+                for (let index = 0; index < team.costs.length; index += 2) {
+                    bytes.push((team.costs[index] << 4) | (team.costs[index + 1] || 0));
+                }
+            }
+            team.names.forEach(name => {
+                const encoded = new TextEncoder().encode(name);
+                writeIdVaruint(encoded.length, bytes);
+                bytes.push(...encoded);
+            });
+        }
+        if (data.c) {
+            const encoded = data.q.slice(4).replace(/-/g, "+").replace(/_/g, "/");
+            const tableBytes = Array.from(atob(encoded.padEnd(Math.ceil(encoded.length / 4) * 4, "=")),
+                character => character.charCodeAt(0));
+            writeIdVaruint(tableBytes.length, bytes);
+            bytes.push(...tableBytes);
+        }
         const crc = cardIdChecksum(bytes);
         bytes.push(crc >> 8, crc & 255);
-        return "DB2-" + btoa(String.fromCharCode(...bytes))
+        return "DB4-" + btoa(String.fromCharCode(...bytes))
             .replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
     }
 
+    function writeIdVaruint(value, bytes) {
+        if (!Number.isSafeInteger(value) || value < 0) throw new Error("IDの数値が正しくありません");
+        do {
+            const digit = value % 128;
+            value = Math.floor(value / 128);
+            bytes.push(digit | (value ? 128 : 0));
+        } while (value);
+    }
+
+    function readIdVaruint(bytes, cursor, end) {
+        let value = 0;
+        let multiplier = 1;
+        for (let index = 0; index < 8; index++) {
+            if (cursor.pos >= end) throw new Error("IDの内容が不足しています");
+            const digit = bytes[cursor.pos++];
+            value += (digit & 127) * multiplier;
+            if (!Number.isSafeInteger(value)) throw new Error("IDの数値が正しくありません");
+            if (!(digit & 128)) return value;
+            multiplier *= 128;
+        }
+        throw new Error("IDの数値が長すぎます");
+    }
+
+    function unpackShortBattleData(bytes) {
+        const end = bytes.length - 2;
+        const cursor = { pos: 0 };
+        const take = count => {
+            if (cursor.pos + count > end) throw new Error("バトルカードIDの内容が不足しています");
+            const result = bytes.slice(cursor.pos, cursor.pos + count);
+            cursor.pos += count;
+            return result;
+        };
+        const header = take(6);
+        if (header[0] !== 4 || header[1] > 9 || header[5] >= COST_RULES.length) {
+            throw new Error("バトルカードIDの内容が正しくありません");
+        }
+        const size = [3, 5, 7, 9, 11][header[1] >> 1];
+        const hasFree = Boolean(header[1] & 1);
+        const count = size * size;
+        const center = Math.floor(count / 2);
+        const flags = header[3] | header[4] << 8;
+        if ((flags & ~0x1fff) || (!(flags & 1) && (flags & 0x600)) ||
+            (!(flags & 0x1000) && (flags & 0x800))) {
+            throw new Error("バトルカードIDの内容が正しくありません");
+        }
+        const costMode = Boolean(flags & 1);
+        const goals = [readIdVaruint(bytes, cursor, end), readIdVaruint(bytes, cursor, end)];
+        const readTeam = teamIndex => {
+            const weaponCount = count - Number(hasFree);
+            const idBytes = take(radixByteCount(TOTAL_IMAGES, weaponCount));
+            const packedIds = unpackWeaponIds(idBytes, 0, weaponCount);
+            const ids = Array.from({ length: count }, (_, index) =>
+                hasFree && index === center ? 255
+                    : packedIds[index - (hasFree && index > center ? 1 : 0)]);
+            const marks = unpackMarks(take(Math.ceil(count / 8)), 0, count);
+            let costs = null;
+            if (costMode && (flags & (1 << (9 + teamIndex)))) {
+                const packedCosts = take(Math.ceil(count / 2));
+                if (count % 2 && (packedCosts[packedCosts.length - 1] & 15)) {
+                    throw new Error("バトルカードIDのコストが正しくありません");
+                }
+                costs = Array.from({ length: count }, (_, index) => index % 2 === 0
+                    ? packedCosts[Math.floor(index / 2)] >> 4
+                    : packedCosts[Math.floor(index / 2)] & 15);
+            }
+            const names = Array.from({ length: 5 }, () => {
+                const length = readIdVaruint(bytes, cursor, end);
+                if (length > 40) throw new Error("バトルカードIDの名前が長すぎます");
+                return new TextDecoder("utf-8", { fatal: true }).decode(take(length));
+            });
+            return { ids, marks, costs, names };
+        };
+        const alpha = readTeam(0);
+        const bravo = readTeam(1);
+        let table = null;
+        if (costMode) {
+            const length = readIdVaruint(bytes, cursor, end);
+            if (length > 400 || length < 4) throw new Error("バトルカードIDのコスト表が正しくありません");
+            const tableBytes = take(length);
+            table = `WC${tableBytes[0]}-` + btoa(String.fromCharCode(...tableBytes))
+                .replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+            const tableCosts = parseCostTableId(table).costs;
+            for (const team of [alpha, bravo]) {
+                if (!team.costs) team.costs = team.ids.map(id => id === 255 ? 0 : tableCosts[id]);
+            }
+        }
+        if (cursor.pos !== end) throw new Error("バトルカードIDの内容が長すぎます");
+        return { v: 2, s: size, t: header[2], c: Number(costMode),
+            h: flags >> 1 & 1, u: flags >> 2 & 1, w: flags >> 3 & 3,
+            n: flags >> 5 & 1, bn: flags & 0x1000 ? flags >> 11 & 1 : flags >> 5 & 1,
+            x: flags >> 6 & 1,
+            d: [flags >> 7 & 1, flags >> 8 & 1], r: COST_RULES[header[5]],
+            g: goals, a: alpha, b: bravo, q: table };
+    }
+
     function readBattleCardId(value) {
-        if (!/^DB2-[A-Za-z0-9_-]+$/.test(value) || value.length > 12000) {
+        if (!/^DB[24]-[A-Za-z0-9_-]+$/.test(value) || value.length > 12000) {
             throw new Error("バトルカードIDの形式が正しくありません");
         }
         let bytes;
@@ -2346,7 +2763,7 @@
             bytes = Uint8Array.from(binary, character => character.charCodeAt(0));
             const canonical = btoa(String.fromCharCode(...bytes))
                 .replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-            if (value !== "DB2-" + canonical) throw new Error("Non-canonical battle ID");
+            if (value !== value.slice(0, 4) + canonical) throw new Error("Non-canonical battle ID");
         } catch {
             throw new Error("バトルカードIDの形式が正しくありません");
         }
@@ -2356,7 +2773,8 @@
         }
         let data;
         try {
-            data = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes.slice(0, -2)));
+            data = value.startsWith("DB4-") ? unpackShortBattleData(bytes)
+                : JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes.slice(0, -2)));
         } catch {
             throw new Error("バトルカードIDの内容が正しくありません");
         }
@@ -2365,6 +2783,7 @@
         if (!data || data.v !== 2 || ![3, 5, 7, 9, 11].includes(data.s) ||
             !Number.isInteger(data.t) || data.t < 1 || data.t > 2 * data.s + 2 ||
             !flag(data.c) || !flag(data.h) || !flag(data.u) || !flag(data.n) ||
+            (data.bn !== undefined && !flag(data.bn)) ||
             (data.x !== undefined && !flag(data.x)) ||
              (data.d !== undefined && (!Array.isArray(data.d) || data.d.length !== 2 || !data.d.every(flag))) ||
             (data.h && !data.c) || ![0, 1, 2].includes(data.w) ||
@@ -2446,12 +2865,12 @@
         }
     }
 
-    function generateBattleFromId() {
+    function generateBattleFromId(skipConfirmation = false) {
         const value = document.getElementById("battle-card-id-input").value.trim();
         let saved;
         try { saved = readBattleCardId(value); }
         catch { setBattleIdStatus("バトルカードIDが正しくありません。入力内容を確認してください", true); return; }
-        if (!confirmCardReplacement()) return;
+        if (!skipConfirmation && !confirmCardReplacement()) return;
         const unpack = team => ({
             items: team.ids.map((id, index) => id === 255 ? { free: true }
                 : saved.c ? { ...itemPool[id], cost: team.costs[index] } : itemPool[id]),
@@ -2484,7 +2903,8 @@
         document.getElementById("target-cost-input").value = saved.g[0];
         document.getElementById("alpha-target-cost").value = saved.g[0];
         document.getElementById("bravo-target-cost").value = saved.g[1];
-        document.getElementById("toggle-name").checked = Boolean(saved.n);
+        document.getElementById("alpha-toggle-name").checked = Boolean(saved.n);
+        document.getElementById("bravo-toggle-name").checked = Boolean(saved.bn ?? saved.n);
         updateModeSettings();
         currentMode = "battle";
         currentCostMode = Boolean(saved.c);
@@ -2511,6 +2931,60 @@
         toggleNameDisplay();
         renderBattle();
         setBattleIdStatus("IDのバトルカードを生成しました");
+        return true;
+    }
+
+    async function copyCardUrl() {
+        const battle = currentMode === "battle";
+        const setStatus = battle ? setBattleIdStatus : setIdStatus;
+        let id;
+        try { id = battle ? createBattleCardId() : createCardId(); }
+        catch (error) { setStatus(error.message, true); return; }
+        const location = window.location;
+        const base = /^https?:$/.test(location.protocol)
+            ? location.origin + location.pathname
+            : "https://sakamoto-k-bit.github.io/darkbringer-splat3-bingo.github.io/";
+        const nameOption = !battle && document.getElementById("toggle-name").checked ? "&name=1" : "";
+        const url = `${base}#card=${id}${nameOption}`;
+        let copied = false;
+        try {
+            if (navigator.clipboard?.writeText) {
+                await navigator.clipboard.writeText(url);
+                copied = true;
+            }
+        } catch { /* 従来のコピー方法を試す */ }
+        if (!copied) {
+            const temporary = document.createElement("textarea");
+            temporary.value = url;
+            temporary.style.position = "fixed";
+            temporary.style.opacity = "0";
+            document.body.appendChild(temporary);
+            temporary.select();
+            try { copied = document.execCommand("copy"); } catch { /* エラーを表示する */ }
+            temporary.remove();
+        }
+        setStatus(copied ? "カードURLをクリップボードにコピーしました"
+            : "カードURLをコピーできませんでした。ブラウザのクリップボード権限を確認してください", !copied);
+    }
+
+    function loadCardFromUrl() {
+        if (!window.location?.hash) return;
+        const params = new URLSearchParams(window.location.hash.slice(1));
+        if (!params.has("card")) return;
+        const id = params.get("card");
+        if (id.startsWith("DB1-") || id.startsWith("DB3-")) {
+            document.getElementById("card-id-input").value = id;
+            if (generateFromId(true)) {
+                document.getElementById("toggle-name").checked = params.get("name") === "1";
+                toggleNameDisplay();
+                setIdStatus("共有URLのカードを読み込みました");
+            }
+        } else if (id.startsWith("DB2-") || id.startsWith("DB4-")) {
+            document.getElementById("battle-card-id-input").value = id;
+            if (generateBattleFromId(true)) setBattleIdStatus("共有URLのバトルカードを読み込みました");
+        } else {
+            setIdStatus("共有URLのカードIDが正しくありません", true);
+        }
     }
 
     function toggleCell(index) {
@@ -2655,6 +3129,7 @@
     document.addEventListener("dragover", followCostWeaponDrag);
     updateModeSettings();
     generateCard();
+    loadCardFromUrl();
 </script>
 </body>
 </html>
